@@ -5,7 +5,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#141a3a">
 <title>Bedtime story builder</title>
-<meta name="claude:search" content="A tablet bedtime story app for children. The child taps big picture choices for a hero, place, friend, magic item and goal, read out loud, then presses Start and the app narrates a choose-your-own-adventure story with three choices, soft music-box lullabies, a calming wind-down and a sleep timer that dims the screen. Night-sky design with a moon and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +56,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <button class="btn" id="surprise" type="button">Surprise me</button>
   </div>
 </section>
-
 <style>
 #pick h2,#ready h2{font-size:clamp(30px,5vw,44px);margin:6px 0 22px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,46%),1fr));gap:14px}
@@ -155,7 +153,6 @@ body.dark{background:#070918}
     <div class="row" style="margin-top:18px"><button class="btn big" id="sDone" type="button">Done</button></div>
   </div>
 </div>
-
 <script>
 /* =========================================================
    1. KEYWORDS  (t = words used in the story, k = short name, e = picture)
@@ -210,7 +207,7 @@ const T={
     "{Name} had never been out this late before. Everything looked different at night. The shadows were softer, the sounds were quieter, and the moon followed them like a friendly lamp. 'Which way do we go?' asked {friendThe}. {Name} held up {itemThe}, and it gave a little flicker, as if it was thinking."
   ],
   ask1:["The path splits in two. Which way should {name} go?","Two ways lie ahead. Which way should {name} and {friendThe} go?"],
-  paths:[
+    paths:[
     {l:"Cross the whispering bridge",e:'\u{1F309}',t:[
       "The bridge was made of old wood and silver rope. With every step, it whispered little secrets. 'Left foot, right foot, slow and steady.' {Name} and {friendThe} giggled and tiptoed all the way across, and on the other side the air smelled like warm cookies.",
       "Halfway across the whispering bridge, {name} heard a tiny voice. 'Hello down there!' It was a family of moths, fluttering around {itemThe}. They danced in a circle and pointed the way forward with their soft, dusty wings."]},
@@ -251,7 +248,7 @@ const T={
       "'Let's count stars together,' said {name}. {ObstacleThe} had never counted stars before. It was so busy pointing at twinkles that it forgot all about blocking the path."]}
   ],
   ask3:["Just then, {name} heard two tiny, sniffly sounds. Somebody needed help! Who should {name} help?","Up ahead, two little friends were lost in the dark. Who should {name} help?"],
-  helps:[
+    helps:[
     {l:"The lost baby bird",w:"the baby bird",e:'\u{1F426}',t:[
       "High in a tree, a baby bird was peeping. 'I can't find my nest!' {Name} held up {itemThe}, and its light showed a cozy nest on the very next branch. The baby bird hopped home, then fluttered back down. 'Thank you! Can I come with you?' it asked. And so it did, riding on {friendThe}'s back.",
       "A baby bird sat all alone on a rock, shivering. {Name} wrapped it up gently and carried it to a warm, mossy nest. 'You are so kind,' chirped the baby bird, and it decided to fly along beside them for the rest of the way."]},
@@ -411,8 +408,7 @@ function markMusic(){$('mus').classList.toggle('off',!musicOn)}
 let wl=null,awake=false;
 async function wake(on){awake=on;try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&awake)wake(true)});
-
-/* ---------- home ---------- */
+  /* ---------- home ---------- */
 $('nm').value=S.name;
 $('nm').addEventListener('input',e=>{S.name=e.target.value;save()});
 function unlock(){audio();if(hasTTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
