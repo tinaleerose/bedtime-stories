@@ -1,275 +1,549 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141a3a">
 <title>Bedtime story builder</title>
+<meta name="claude:search" content="A tablet bedtime story app for children. The child taps big picture choices for a hero, place, friend, magic item and goal, read out loud, then presses Start and the app narrates a choose-your-own-adventure story with three choices, soft music-box lullabies, a calming wind-down and a sleep timer that dims the screen. Night-sky design with a moon and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#141a3a;--bg2:#1e2657;--bg3:#2a3370;--ink:#f4f1ff;--soft:#c9c3ea;--moon:#ffd66b;--lav:#b8a9ff}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.1;margin:0;font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid var(--moon);outline-offset:3px}
-.wrap{max-width:900px;margin:0 auto;padding:0 18px}
 [hidden]{display:none!important}
+.screen{min-height:100vh;min-height:100dvh;max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.btn{border-radius:20px;padding:14px 26px;min-height:56px;font-weight:700;font-size:20px;background:var(--bg3);color:var(--ink)}
+.big{background:var(--moon);color:#1a1640;font-size:26px;padding:18px 40px;min-height:72px;border-radius:28px}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:18px}
+.icon{width:56px;height:56px;border-radius:18px;background:var(--bg3);display:grid;place-items:center}
+.icon svg{width:28px;height:28px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:flex;gap:8px}.dots i{width:30px;height:8px;border-radius:4px;background:var(--bg3)}.dots i.on{background:var(--lav)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{position:relative;overflow:hidden;background:linear-gradient(#0c1030,var(--bg))}
-header svg{display:block;width:100%;height:min(42vh,340px)}
-.hero-text{position:absolute;inset:auto 0 22px 0}
-header h1{font-size:clamp(34px,7vw,52px);color:var(--ink)}
-header p{margin:8px 0 0;color:var(--soft);max-width:34em}
-.tw{animation:tw 3s ease-in-out infinite}
-@keyframes tw{50%{opacity:.25}}
-#builder{padding:28px 0 60px}
-.name-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:22px}
-.name-row label{display:block;font-weight:700;margin-bottom:6px}
-.name-row input{background:var(--bg2);border:2px solid var(--bg3);border-radius:14px;padding:10px 14px;font-size:18px;width:min(260px,100%);min-height:48px}
-.cat{background:var(--bg2);border-radius:20px;padding:16px 16px 12px;margin-bottom:14px}
-.cat h2{font-size:20px;margin-bottom:10px;color:var(--lav)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--bg3);border:2px solid transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
-.chip[aria-pressed=true]{background:var(--moon);color:#1a1640;border-color:var(--moon)}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-.btn{border:0;border-radius:16px;padding:12px 22px;min-height:48px;font-weight:700;font-size:18px}
-.big{background:var(--moon);color:#1a1640}
-.ghost{background:var(--bg3);color:var(--ink)}
-#story{padding:28px 0 70px}
-#story h2{font-size:clamp(28px,5vw,40px);color:var(--moon);margin-bottom:6px}
-.dots{display:flex;gap:6px;margin:10px 0 20px}
-.dots i{width:28px;height:6px;border-radius:3px;background:var(--bg3)}
-.dots i.on{background:var(--lav)}
-.book{background:var(--bg2);border-radius:24px;padding:clamp(18px,4vw,34px)}
-.book p{margin:0 0 1em;font-size:19px;max-width:38em}
-.book p.you{color:var(--lav);font-weight:700;font-size:17px}
-.book p.new{animation:fade .6s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}}
-.ask{font-family:Fredoka,Nunito,sans-serif;font-size:22px;color:var(--moon);margin:8px 0 12px}
-.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
-.choice{background:var(--bg3);border:2px solid var(--lav);border-radius:18px;padding:14px 16px;min-height:56px;font-weight:700;text-align:start}
-.choice:hover{background:#353f86}
-.end{font-family:Fredoka,Nunito,sans-serif;font-size:30px;color:var(--moon);text-align:center;margin:10px 0 18px}
-#msg{color:var(--soft);font-size:14px;min-height:1.4em;margin-top:10px}
 </style></head><body>
-<header>
-  <svg viewBox="0 0 900 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <g fill="#fff">
-      <circle cx="80" cy="60" r="2" class="tw"/><circle cx="190" cy="120" r="1.5"/><circle cx="300" cy="40" r="2.2" class="tw"/>
-      <circle cx="420" cy="100" r="1.4"/><circle cx="520" cy="30" r="1.8" class="tw"/><circle cx="560" cy="150" r="1.3"/>
-      <circle cx="640" cy="70" r="1.5"/><circle cx="860" cy="50" r="2" class="tw"/><circle cx="830" cy="170" r="1.4"/>
-      <circle cx="40" cy="180" r="1.3"/><circle cx="250" cy="200" r="1.6" class="tw"/><circle cx="470" cy="190" r="1.2"/>
-    </g>
-    <circle cx="740" cy="110" r="78" fill="#ffd66b" opacity=".12"/>
-    <circle cx="740" cy="110" r="56" fill="#ffd66b"/>
-    <circle cx="762" cy="96" r="56" fill="#0f1436"/>
-    <path d="M0 300 Q150 250 300 285 T600 270 T900 260 V340 H0Z" fill="#1e2657"/>
-    <path d="M0 320 Q200 290 420 315 T900 300 V340 H0Z" fill="#141a3a"/>
-  </svg>
-  <div class="hero-text"><div class="wrap">
+
+<style>
+#home{display:flex;flex-direction:column}
+.sky{position:relative;flex:1;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:24px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky svg.moon{inset:auto;top:9%;right:12%;width:clamp(120px,22vw,200px);height:auto}
+.sky h1{position:relative;font-size:clamp(40px,7vw,64px)}
+.sky p{position:relative;color:var(--soft);font-size:20px;margin:10px 0 0;max-width:30em}
+.tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.homebar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding-top:10px}
+.homebar label{display:block;font-weight:700;margin-bottom:6px;color:var(--soft)}
+.homebar input{background:var(--bg2);border:2px solid var(--bg3);border-radius:18px;padding:12px 16px;font-size:22px;width:min(280px,100%);min-height:60px;-webkit-user-select:text;user-select:text}
+#gear{position:absolute;top:max(16px,env(safe-area-inset-top));right:20px;z-index:2}
+</style>
+<section id="home" class="screen">
+  <button class="icon" id="gear" aria-label="Grown-up settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="sky">
+    <svg viewBox="0 0 900 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#fff"><circle cx="80" cy="60" r="2.2" class="tw"/><circle cx="190" cy="140" r="1.6"/><circle cx="300" cy="40" r="2.4" class="tw" style="animation-delay:1s"/><circle cx="420" cy="110" r="1.5"/><circle cx="520" cy="30" r="2" class="tw" style="animation-delay:2s"/><circle cx="580" cy="170" r="1.4"/><circle cx="860" cy="250" r="2" class="tw"/><circle cx="40" cy="200" r="1.4"/><circle cx="250" cy="230" r="1.8" class="tw" style="animation-delay:1.5s"/><circle cx="470" cy="210" r="1.3"/></g>
+    </svg>
+    <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#ffd66b"/><circle cx="64" cy="40" r="34" fill="#141a3a"/></svg>
     <h1>Bedtime story builder</h1>
-    <p>Pick your words, then choose what happens next. Every story comes out a little different.</p>
-  </div></div>
-</header>
-<main class="wrap">
-<section id="builder">
-  <div class="name-row">
-    <div><label for="nm">Hero's name</label><input id="nm" maxlength="24" autocomplete="off"></div>
-    <button class="btn ghost" id="surprise" type="button">Surprise me</button>
+    <p>Pick your story, press start, and snuggle in.</p>
   </div>
-  <div id="cats"></div>
-  <div class="actions"><button class="btn big" id="go" type="button">Build my story</button></div>
-</section>
-<section id="story" hidden>
-  <h2 id="title"></h2>
-  <div class="dots" id="dots"></div>
-  <div class="book" id="book"></div>
-  <div class="actions">
-    <button class="btn ghost" id="read" type="button">Read aloud</button>
-    <button class="btn ghost" id="again" type="button">Same words, new story</button>
-    <button class="btn ghost" id="change" type="button">Change words</button>
-    <button class="btn ghost" id="copy" type="button">Copy story</button>
+  <div class="homebar">
+    <div><label for="nm">Hero's name</label><input id="nm" maxlength="20" autocomplete="off" spellcheck="false"></div>
+    <button class="btn big" id="make" type="button">Make a story</button>
+    <button class="btn" id="surprise" type="button">Surprise me</button>
   </div>
-  <div id="msg" role="status"></div>
 </section>
-</main>
-  <script>
-{
-/* ---------- 1. KEYWORDS ---------- */
+
+<style>
+#pick h2,#ready h2{font-size:clamp(30px,5vw,44px);margin:6px 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,46%),1fr));gap:14px}
+.tile{background:var(--bg2);border:3px solid var(--bg3);border-radius:26px;padding:16px 12px 18px;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-weight:700;font-size:19px;line-height:1.25;transition:transform .15s}
+.tile b{font-size:64px;line-height:1;font-weight:400}
+.tile:active{transform:scale(.96)}
+.tile.on{border-color:var(--moon);background:#2f3876}
+</style>
+<section id="pick" class="screen" hidden>
+  <div class="top">
+    <button class="icon" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="dots" id="pdots"></div>
+    <button class="icon" id="hear" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  </div>
+  <h2 id="q"></h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<style>
+#ready .card{background:var(--bg2);border-radius:30px;padding:clamp(20px,4vw,36px);font-size:clamp(22px,3vw,28px);line-height:1.5;margin-bottom:26px}
+#ready .card b{color:var(--moon);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+</style>
+<section id="ready" class="screen" hidden>
+  <div class="top">
+    <button class="icon" id="back2" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span></span>
+  </div>
+  <h2>Your story is ready!</h2>
+  <div class="card" id="sum"></div>
+  <div class="row"><button class="btn big" id="start" type="button">Start the story</button><button class="btn" id="again1" type="button">Pick again</button></div>
+</section>
+
+<style>
+#story .page{background:var(--bg2);border-radius:30px;padding:clamp(20px,4vw,40px);font-size:clamp(22px,2.8vw,28px);line-height:1.6}
+#story .page p{margin:0 0 .8em;max-width:36em}
+#story .page p:last-child{margin-bottom:0}
+#story .page span{border-radius:8px;transition:background .3s,color .3s;color:var(--soft)}
+#story .page span.now{background:rgba(255,214,107,.16);color:#fff}
+#story .page span.done{color:var(--ink)}
+#ask{margin-top:22px}
+#ask h2{font-size:clamp(26px,4vw,36px);color:var(--moon);margin-bottom:16px}
+#ask .tiles{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+#ask .tile{min-height:190px;font-size:22px}
+#ask .tile b{font-size:76px}
+#mus.off svg{opacity:.4}
+</style>
+<section id="story" class="screen" hidden>
+  <div class="top">
+    <button class="icon" id="home2" aria-label="Stop and go home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <div class="dots" id="sdots"></div>
+    <button class="icon" id="mus" aria-label="Music on or off"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  </div>
+  <div class="page" id="page"></div>
+  <div id="ask" hidden><h2 id="aq"></h2><div class="tiles" id="atiles"></div></div>
+</section>
+
+<style>
+#night{background:#070918;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;color:#7a77a8}
+#night svg{width:140px;height:140px;opacity:.55}
+#night h2{font-size:clamp(30px,5vw,44px);color:#8e89c4}
+#night p{margin:0;font-size:18px}
+#night .row{justify-content:center;opacity:.6;margin-top:30px}
+#night .btn{background:#141833;color:#9a96cc;font-size:18px;min-height:52px}
+body.dark{background:#070918}
+</style>
+<section id="night" class="screen" hidden>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="#ffd66b"/><circle cx="63" cy="40" r="34" fill="#070918"/></svg>
+  <h2 id="gn">Goodnight</h2>
+  <p id="nightnote"></p>
+  <div class="row"><button class="btn" id="another" type="button">Another story</button><button class="btn" id="hush" type="button">Stop the music</button></div>
+</section>
+
+<style>
+#settings{position:fixed;inset:0;background:rgba(5,7,20,.75);display:grid;place-items:center;padding:20px;z-index:10}
+#settings .box{background:var(--bg2);border-radius:28px;padding:26px;width:min(520px,100%);max-height:90vh;overflow:auto}
+#settings h2{font-size:28px;margin-bottom:6px}
+#settings .note{color:var(--soft);font-size:15px;margin:0 0 18px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--bg3)}
+.set label{font-weight:700}.set small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.set input[type=range]{width:160px;accent-color:var(--moon)}
+.set input[type=checkbox]{width:28px;height:28px;accent-color:var(--moon)}
+.set select{background:var(--bg3);border:0;border-radius:12px;padding:10px 12px;font-size:17px}
+</style>
+<div id="settings" hidden>
+  <div class="box" role="dialog" aria-label="Grown-up settings">
+    <h2>Grown-up settings</h2>
+    <p class="note">These are saved on this device.</p>
+    <div class="set"><label for="sRate">Reading speed<small id="sRateV"></small></label><input type="range" id="sRate" min="0.7" max="1.2" step="0.05"></div>
+    <div class="set"><label for="sChoices">Read choices out loud<small>Helps kids who can't read yet</small></label><input type="checkbox" id="sChoices"></div>
+    <div class="set"><label for="sMusic">Music box lullabies</label><input type="checkbox" id="sMusic"></div>
+    <div class="set"><label for="sVol">Music volume</label><input type="range" id="sVol" min="0.1" max="1" step="0.05"></div>
+    <div class="set"><label for="sSleep">Music keeps playing after the story for</label><select id="sSleep"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+    <div class="set"><label>Voice<small id="sVoice">Chosen automatically</small></label><button class="btn" id="sTest" type="button">Test</button></div>
+    <div class="row" style="margin-top:18px"><button class="btn big" id="sDone" type="button">Done</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. KEYWORDS  (t = words used in the story, k = short name, e = picture)
+   ========================================================= */
 const K={
-  hero:{label:'Who is the hero?',opts:[['a brave little fox','fox'],['a sleepy dragon','dragon'],['a curious robot','robot'],['a gentle bear','bear'],['a tiny princess','princess'],['a fluffy bunny','bunny'],['a lost little star','star'],['a kind knight','knight']]},
-  place:{label:'Where do they live?',opts:['an enchanted forest','a castle in the clouds','a village under the sea','a candy mountain','a quiet farm','the far side of the moon','a cozy treehouse','a snowy valley']},
-  friend:{label:'Who is their friend?',opts:[['a wise old owl','owl'],['a giggling firefly','firefly'],['a friendly whale','whale'],['a chatty squirrel','squirrel'],['a slow little snail','snail'],['a playful kitten','kitten'],['a shy turtle','turtle']]},
-  item:{label:'What magic thing do they carry?',opts:['a glowing lantern','a silver key','a map of the stars','a magic blanket','a tiny music box','a feather that can fly','a jar of moonlight']},
-  goal:{label:'What must they do tonight?',opts:['find their way home','return a lost lullaby','find the moon\'s missing smile','find the perfect place to sleep','bring a wish to the wishing well','help a sad cloud feel better']}
+  hero:{q:'Who is the hero of tonight\'s story?',opts:[
+    {t:'a brave little fox',k:'fox',e:'\u{1F98A}'},{t:'a sleepy dragon',k:'dragon',e:'\u{1F409}'},
+    {t:'a curious robot',k:'robot',e:'\u{1F916}'},{t:'a gentle bear',k:'bear',e:'\u{1F43B}'},
+    {t:'a tiny princess',k:'princess',e:'\u{1F478}'},{t:'a fluffy bunny',k:'bunny',e:'\u{1F430}'},
+    {t:'a lost little star',k:'star',e:'\u{2B50}'},{t:'a kind knight',k:'knight',e:'\u{1F6E1}\u{FE0F}'}]},
+  place:{q:'Where does the story happen?',opts:[
+    {t:'an enchanted forest',e:'\u{1F332}'},{t:'a castle in the clouds',e:'\u{1F3F0}'},
+    {t:'a village under the sea',e:'\u{1F30A}'},{t:'a candy mountain',e:'\u{1F36D}'},
+    {t:'a quiet farm',e:'\u{1F69C}'},{t:'the far side of the moon',e:'\u{1F319}'},
+    {t:'a cozy treehouse',e:'\u{1F3E1}'},{t:'a snowy valley',e:'\u{2744}\u{FE0F}'}]},
+  friend:{q:'Who is their best friend?',opts:[
+    {t:'a wise old owl',k:'owl',e:'\u{1F989}'},{t:'a giggling firefly',k:'firefly',e:'\u{2728}'},
+    {t:'a friendly whale',k:'whale',e:'\u{1F433}'},{t:'a chatty squirrel',k:'squirrel',e:'\u{1F43F}\u{FE0F}'},
+    {t:'a slow little snail',k:'snail',e:'\u{1F40C}'},{t:'a playful kitten',k:'kitten',e:'\u{1F431}'},
+    {t:'a shy turtle',k:'turtle',e:'\u{1F422}'}]},
+  item:{q:'What magic thing do they carry?',opts:[
+    {t:'a glowing lantern',e:'\u{1F3EE}'},{t:'a silver key',e:'\u{1F511}'},
+    {t:'a map of the stars',e:'\u{1F5FA}\u{FE0F}'},{t:'a magic blanket',e:'\u{1F6CF}\u{FE0F}'},
+    {t:'a tiny music box',e:'\u{1F3B6}'},{t:'a feather that can fly',e:'\u{1FAB6}'},
+    {t:'a jar of moonlight',e:'\u{1FAD9}'}]},
+  goal:{q:'What do they need to do tonight?',opts:[
+    {t:'find their way home',e:'\u{1F3E0}'},{t:'return a lost lullaby',e:'\u{1F3B5}'},
+    {t:'find the moon\'s missing smile',e:'\u{1F31B}'},{t:'find the perfect place to sleep',e:'\u{1F4A4}'},
+    {t:'bring a wish to the wishing well',e:'\u{1F320}'},{t:'help a sad cloud feel better',e:'\u{2601}\u{FE0F}'}]}
 };
+const ORDER=['hero','place','friend','item','goal'];
 const NAMES=['Pip','Luna','Milo','Ruby','Theo','Willow','Finn','Hazel','Ollie','Mabel'];
 const OBSTACLES=['a grumpy troll','a rumbly storm cloud','a big locked gate','a very bossy goose','a tangle of thorny vines'];
 
-/* ---------- 2. TEMPLATES ({word} = keyword, {Word} = capitalised) ---------- */
+/* =========================================================
+   2. STORY TEMPLATES
+   {name} {hero} {kind} {place} {placeThe} {friend} {friendThe} {fkind}
+   {item} {itemThe} {goal} {obstacle} {obstacleThe} {helpedThe} {helpedName}
+   Capital first letter ({Name}) = capital at start of a sentence.
+   Inside the text use 'single quotes' for speech, never double quotes.
+   ========================================================= */
 const T={
   open:[
-    "Once upon a time, in {place}, there lived {hero} named {name}. Every night, {name} looked up at the sky and made a wish. But tonight was different: tonight, {name} had to {goal}. So {name} packed {item}, waved goodbye to the moon, and set off with {friend}.",
+    "Once upon a time, in {place}, there lived {hero} named {name}. Every night, {name} looked up at the sky and made a wish. But tonight was different. Tonight, {name} had to {goal}. So {name} packed {item}, waved goodbye to the moon, and set off with {friend}.",
     "Far, far away, past the hills and over the rivers, was {place}. That is where {name} the {kind} lived. One evening, just as the stars began to twinkle, {friend} knocked on the door. 'Wake up, {name}! We need to {goal}, and only you can help!' {Name} grabbed {item}, and off they went.",
-    "The sun was going down over {place}, painting the sky pink and gold. {Name}, {hero}, yawned a big yawn. But before bed there was one important job: to {goal}. {FriendThe} hopped up close and whispered, 'Bring {itemThe}. We will need it.'",
-    "Long ago, when the night was soft and quiet, {hero} called {name} found {item} hidden under a pillow. It glowed, it hummed, and then it spoke: '{Name}, you must {goal} before morning.' {Name}'s best friend, {friend}, said, 'I am coming too!'"
+    "The sun was going down over {placeThe}, painting the sky pink and gold. {Name}, {hero}, yawned a big yawn. But before bed there was one important job: to {goal}. {FriendThe} hopped up close and whispered, 'Bring {itemThe}. We will need it.'",
+    "Long ago, when the night was soft and quiet, {hero} called {name} found {item} hidden under a pillow. It glowed, it hummed, and then it spoke. '{Name}, you must {goal} before morning.' {Name}'s best friend, {friend}, said, 'I am coming too!'"
   ],
-  ask1:["The path splits in two. Which way should {name} go?","Two ways lie ahead. What should {name} and {friendThe} do?","{FriendThe} points two different ways. Which one?"],
+  bridge1:[
+    "The night air was cool and smelled sweet and sleepy. {Name} walked and walked, with {friendThe} chattering the whole way, until the stars came out one by one like a trail of breadcrumbs across the sky. Soon they reached the edge of {placeThe}, where the path did something surprising.",
+    "First they tiptoed past windows with their lights turned low. Then they crossed a field where the grass whispered goodnight. {FriendThe} kept peeking at {itemThe} to make sure it was still safe. 'Not far now,' said {name}, though neither of them really knew. Then they came to a place where the path went two different ways.",
+    "{Name} had never been out this late before. Everything looked different at night. The shadows were softer, the sounds were quieter, and the moon followed them like a friendly lamp. 'Which way do we go?' asked {friendThe}. {Name} held up {itemThe}, and it gave a little flicker, as if it was thinking."
+  ],
+  ask1:["The path splits in two. Which way should {name} go?","Two ways lie ahead. Which way should {name} and {friendThe} go?"],
   paths:[
-    {l:"Cross the whispering bridge",t:[
-      "The bridge was made of old wood and silver rope. With every step, it whispered little secrets: 'Left foot, right foot, slow and steady.' {Name} and {friendThe} giggled and tiptoed all the way across, and on the other side the air smelled like warm cookies.",
-      "Halfway across the whispering bridge, {name} heard a tiny voice: 'Hello down there!' It was a family of moths, fluttering around {itemThe}. They danced in a circle and pointed the way forward with their soft, dusty wings."]},
-    {l:"Follow the trail of fireflies",t:[
-      "One by one, the fireflies blinked on, making a glowing path through the dark. {Name} followed them past sleeping flowers and humming bushes, while {friendThe} counted every light: 'Ninety-eight, ninety-nine, one hundred!'",
-      "The fireflies blinked in a pattern, as if they were spelling something. 'They are saying this way!' said {friendThe}. So {name} followed the twinkling trail deeper and deeper into the night."]},
-    {l:"Sail across the moonlit pond",t:[
-      "{Name} found a little boat shaped like a leaf. {FriendThe} pushed off from the shore, and the boat drifted across the pond while the moon's reflection wobbled and winked beside them. The frogs sang a sleepy song: 'Rib-bit, rest-now, rib-bit, rest-now.'",
+    {l:"Cross the whispering bridge",e:'\u{1F309}',t:[
+      "The bridge was made of old wood and silver rope. With every step, it whispered little secrets. 'Left foot, right foot, slow and steady.' {Name} and {friendThe} giggled and tiptoed all the way across, and on the other side the air smelled like warm cookies.",
+      "Halfway across the whispering bridge, {name} heard a tiny voice. 'Hello down there!' It was a family of moths, fluttering around {itemThe}. They danced in a circle and pointed the way forward with their soft, dusty wings."]},
+    {l:"Follow the trail of fireflies",e:'\u{2728}',t:[
+      "One by one, the fireflies blinked on, making a glowing path through the dark. {Name} followed them past sleeping flowers and humming bushes, while {friendThe} counted every light. 'Ninety-eight, ninety-nine, one hundred!'",
+      "The fireflies blinked in a pattern, as if they were spelling something. 'They are saying, this way!' said {friendThe}. So {name} followed the twinkling trail deeper and deeper into the night."]},
+    {l:"Sail across the moonlit pond",e:'\u{26F5}',t:[
+      "{Name} found a little boat shaped like a leaf. {FriendThe} pushed off from the shore, and the boat drifted across the pond while the moon's reflection wobbled and winked beside them. The frogs sang a sleepy song. 'Rib-bit, rest now. Rib-bit, rest now.'",
       "The pond was so still it looked like a mirror full of stars. {Name} held up {itemThe} to light the way, and the little boat glided gently toward the far shore."]},
-    {l:"Climb the tall tower of books",t:[
-      "The tower was made of storybooks stacked up to the clouds. As {name} climbed, the books opened and told tiny stories, one for every step. At the very top, {name} could see all of {place} sparkling below.",
-      "'Careful!' said {friendThe} as {name} climbed the wobbly tower of books. Each book was a step, and each step was a different colour. At the top was a window, and through the window was exactly where they needed to go."]},
-    {l:"Take the secret tunnel",t:[
+    {l:"Climb the tall tower of books",e:'\u{1F4DA}',t:[
+      "The tower was made of storybooks stacked up to the clouds. As {name} climbed, the books opened and told tiny stories, one for every step. At the very top, {name} could see all of {placeThe} sparkling below.",
+      "'Careful!' said {friendThe} as {name} climbed the wobbly tower of books. Each book was a step, and each step was a different color. At the top was a window, and through the window was exactly where they needed to go."]},
+    {l:"Take the secret tunnel",e:'\u{1F573}\u{FE0F}',t:[
       "The tunnel was hidden behind a curtain of ivy. Inside, the walls glowed soft blue, and the ground was covered in moss as soft as a pillow. {Name} held {itemThe} up high, and the tunnel hummed a gentle tune.",
       "Down, down, down went the secret tunnel, round and round like a snail's shell. Little mushrooms lit the way like nightlights. 'I think we are close,' whispered {friendThe}."]}
-  ],
-  ask2:["But then {name} came to {obstacle}, and it blocked the way! What should {name} do?","Oh no! {Obstacle} stood right in the middle of the path. What now?"],
-  tries:[
-    {l:"Sing a gentle song",t:[
-      "{Name} took a deep breath and sang the softest song they knew. {ObstacleThe} listened. It swayed a little. Then it gave a long, sleepy sigh and moved out of the way.",
-      "'La la lu, la la lee,' sang {name}, and {friendThe} hummed along. The song floated through the air like a feather, and {obstacleThe} grew calm and still, and let them pass."]},
-    {l:"Use {itemThe}",t:[
-      "{Name} held up {itemThe}. It began to glow brighter and brighter until the whole sky shimmered. When the light faded, {obstacleThe} was gone, and in its place was a path of silver stepping stones.",
-      "'Now is the time!' said {friendThe}. {Name} lifted {itemThe}, and it sprinkled golden sparkles everywhere. {ObstacleThe} giggled (it was ticklish!) and moved aside to let them through."]},
-    {l:"Ask {friendThe} for help",t:[
-      "'I have an idea,' said {friendThe}, and whispered a plan. Together they counted to three, and with a little teamwork they found a clever way around {obstacleThe}. Friends are best at solving things together.",
-      "{FriendThe} knew exactly what to do. 'Just say please,' it said. So {name} asked, 'Please may we pass?' and {obstacleThe} was so surprised by such good manners that it stepped right out of the way."]},
-    {l:"Share a snack",t:[
-      "{Name} reached into a pocket and found a warm honey biscuit. 'Would you like half?' {ObstacleThe} had never been offered a snack before. It munched happily and waved them on.",
-      "'Maybe you are just hungry,' said {name}, and shared a handful of berries. After a happy crunch, {obstacleThe} smiled and said, 'Thank you, friend. Go on through.'"]},
-    {l:"Count the stars",t:[
-      "{Name} looked up and started counting the stars out loud: one, two, three... By the time {name} reached twenty, {obstacleThe} was yawning. By thirty, it was snoring. They tiptoed quietly past.",
-      "'Let us count stars together,' said {name}. {ObstacleThe} had never counted stars before. It was so busy pointing at twinkles that it forgot all about blocking the path."]}
-  ],
-   bridge1:[
-    "The night air was cool and smelled sweet and sleepy. {Name} walked and walked, with {friendThe} chattering the whole way, until the stars came out one by one like a trail of breadcrumbs across the sky. Soon they reached the edge of {place}, where the path did something surprising.",
-    "First they tiptoed past windows with their lights turned low. Then they crossed a field where the grass whispered goodnight. {FriendThe} kept peeking at {itemThe} to make sure it was still safe. 'Not far now,' said {name}, though neither of them really knew. Then they came to a place where the path went two different ways.",
-    "{Name} had never been out this late before. Everything looked different at night: the shadows were softer, the sounds were quieter, and the moon followed them like a friendly lamp. 'Which way do we go to {goal}?' asked {friendThe}. {Name} held up {itemThe}, and it gave a little flicker, as if it was thinking."
   ],
   bridge2:[
     "On the other side, {name} and {friendThe} stopped to rest. {Name} shared a few berries, and {friendThe} told a silly joke that made them both giggle. 'Come on,' said {name}, standing up. 'We are getting closer, I can feel it.' They walked on, and the path grew narrow and twisty, until they heard a strange sound up ahead.",
     "Now {itemThe} was glowing a little brighter, which meant they were on the right track. {Name} walked faster, and {friendThe} hurried to keep up. They could almost see where they needed to go, just over the next hill. But as they reached the top, they both stopped. Something was in the way.",
     "The night was getting later and the moon was climbing higher. {Name} yawned, but kept going, because a promise is a promise, and they had promised to {goal}. Just around the next corner, {friendThe} suddenly whispered, 'Shh! Look!'"
   ],
+  ask2:["It was {obstacle}, and it was blocking the way! What should {name} do?","Oh no! {Obstacle} stood right in the middle of the path. What should {name} do?"],
+  tries:[
+    {l:"Sing a gentle song",e:'\u{1F3B6}',t:[
+      "{Name} took a deep breath and sang the softest song they knew. {ObstacleThe} listened. It swayed a little. Then it gave a long, sleepy sigh and moved out of the way.",
+      "'La la lu, la la lee,' sang {name}, and {friendThe} hummed along. The song floated through the air like a feather, and {obstacleThe} grew calm and still, and let them pass."]},
+    {l:"Use {itemThe}",e:'item',t:[
+      "{Name} held up {itemThe}. It began to glow brighter and brighter until the whole sky shimmered. When the light faded, {obstacleThe} was gone, and in its place was a path of silver stepping stones.",
+      "'Now is the time!' said {friendThe}. {Name} lifted {itemThe}, and it sprinkled golden sparkles everywhere. {ObstacleThe} giggled, because it was ticklish, and moved aside to let them through."]},
+    {l:"Ask {friendThe} for help",e:'friend',t:[
+      "'I have an idea,' said {friendThe}, and whispered a plan. Together they counted to three, and with a little teamwork they found a clever way around {obstacleThe}. Friends are best at solving things together.",
+      "{FriendThe} knew exactly what to do. 'Just say please,' it said. So {name} asked, 'Please may we pass?' and {obstacleThe} was so surprised by such good manners that it stepped right out of the way."]},
+    {l:"Share a snack",e:'\u{1F36A}',t:[
+      "{Name} reached into a pocket and found a warm honey cookie. 'Would you like half?' {ObstacleThe} had never been offered a snack before. It munched happily and waved them on.",
+      "'Maybe you are just hungry,' said {name}, and shared a handful of berries. After a happy crunch, {obstacleThe} smiled and said, 'Thank you, friend. Go on through.'"]},
+    {l:"Count the stars",e:'\u{1F31F}',t:[
+      "{Name} looked up and started counting the stars out loud. One, two, three. By the time {name} reached twenty, {obstacleThe} was yawning. By thirty, it was snoring. They tiptoed quietly past.",
+      "'Let's count stars together,' said {name}. {ObstacleThe} had never counted stars before. It was so busy pointing at twinkles that it forgot all about blocking the path."]}
+  ],
+  ask3:["Just then, {name} heard two tiny, sniffly sounds. Somebody needed help! Who should {name} help?","Up ahead, two little friends were lost in the dark. Who should {name} help?"],
+  helps:[
+    {l:"The lost baby bird",w:"the baby bird",e:'\u{1F426}',t:[
+      "High in a tree, a baby bird was peeping. 'I can't find my nest!' {Name} held up {itemThe}, and its light showed a cozy nest on the very next branch. The baby bird hopped home, then fluttered back down. 'Thank you! Can I come with you?' it asked. And so it did, riding on {friendThe}'s back.",
+      "A baby bird sat all alone on a rock, shivering. {Name} wrapped it up gently and carried it to a warm, mossy nest. 'You are so kind,' chirped the baby bird, and it decided to fly along beside them for the rest of the way."]},
+    {l:"The sleepy moon fairy",w:"the moon fairy",e:'\u{1F9DA}',t:[
+      "A tiny moon fairy was sitting under a mushroom, rubbing her eyes. 'I flew so far that I forgot the way back to the moon,' she said. {Name} pointed up at the sky, and {friendThe} drew a map in the dirt. The fairy clapped. 'Thank you! I will light your way!'",
+      "A little moon fairy had dropped her wand in the tall grass. {Name} and {friendThe} searched and searched until {name} spotted something twinkling. 'My wand!' cried the fairy, and she sprinkled a little stardust over them. Then she came along to help."]},
+    {l:"The little glowing fish",w:"the glowing fish",e:'\u{1F41F}',t:[
+      "In a tiny puddle, a glowing fish was flipping and flopping. 'I splashed out of the river by mistake!' {Name} scooped it up carefully and carried it back to the water. The fish glowed bright with happiness and swam along the stream beside them, lighting the way.",
+      "A little glowing fish was stuck in a puddle that was getting smaller and smaller. {Name} and {friendThe} dug a tiny channel, and the fish swished back into the stream. 'Follow my light,' it bubbled. 'I know a shortcut.'"]},
+    {l:"The tiny lost lamb",w:"the little lamb",e:'\u{1F411}',t:[
+      "A tiny lamb was crying, 'Baa! I can't find my mama!' {Name} listened carefully and heard a faraway 'Baa' from over the hill. They walked the lamb over together, and its mama gave it the biggest woolly hug. 'Thank you!' said the lamb, and it trotted along with them a little longer.",
+      "A tiny lamb had wandered off and was too scared to move. {Name} sat beside it and hummed a calm little tune until the lamb stopped shaking. 'Will you stay with me?' it asked. 'Better than that,' said {name}. 'You can come with us.'"]},
+    {l:"The baby cloud",w:"the baby cloud",e:'\u{2601}\u{FE0F}',t:[
+      "A baby cloud was stuck in the branches of a tall tree, puffing and huffing. {Name} gave a gentle tug, {friendThe} gave a gentle push, and pop! The baby cloud floated free. 'Thank you!' it said, and it floated above them like a soft umbrella.",
+      "A baby cloud was crying little raindrops because it had lost its way across the sky. {Name} held up {itemThe} so the cloud could see the stars, and it found its path again. It was so happy that it stayed close, raining tiny sparkles."]}
+  ],
   bridge3:[
-    "Past {obstacleThe}, the path opened into a quiet meadow full of glowing flowers. And there, right in the middle, was exactly what they had been looking for. With {itemThe} shining and {friendThe} cheering, {name} took a deep breath and did it: they were finally able to {goal}.",
-    "'We did it! We got past!' cheered {friendThe}, doing a happy little spin. They hurried on until the path ended at a soft, silvery glow. {Name} knew right away that this was the place. Holding {itemThe} close, {name} stepped forward, and with one brave, gentle heart, managed to {goal}.",
-    "The rest of the way was easy. The stars lit every step, and even the wind seemed to whisper 'almost there.' When they finally arrived, {name} and {friendThe} looked at each other and smiled. It was time. Together, they worked to {goal}, and it was even more wonderful than they had imagined."
+    "Now there were three friends walking together: {name}, {friendThe}, and {helpedThe}. The path opened into a quiet meadow full of glowing flowers, and there, right in the middle, was exactly what they had been looking for. With {itemThe} shining and everyone cheering, {name} took a deep breath and was finally able to {goal}.",
+    "'Follow me,' said {helpedThe}. 'I know a shortcut!' So they hurried along until the path ended at a soft, silvery glow. {Name} knew right away that this was the place. Holding {itemThe} close, {name} stepped forward and, with one brave and gentle heart, managed to {goal}.",
+    "The rest of the way was easy. The stars lit every step, and {helpedThe} hummed a happy tune. When they finally arrived, everyone looked at each other and smiled. It was time. Together, they worked to {goal}, and it was even more wonderful than they had imagined."
   ],
   end:[
-    "At last, {name} and {friendThe} did it: they managed to {goal}. The moon smiled down on {place}, and a soft breeze carried them home. {Name} snuggled into bed, {itemThe} glowing gently nearby, and whispered, 'Goodnight, {fkind}.' 'Goodnight, {name},' said {friendThe}. And they both drifted off to the sweetest dreams.",
-    "And just like that, the night's big job was done. {Name} yawned the biggest yawn in all of {place}. {FriendThe} tucked a blanket of leaves around {name}, and the stars hummed a lullaby. Eyes closed... breathing slow... and {name} the {kind} fell fast asleep.",
+    "The moon smiled down on {placeThe}, and a soft breeze carried everyone home. {Name} snuggled into bed, {itemThe} glowing gently nearby, and whispered, 'Goodnight, {fkind}.' 'Goodnight, {name},' said {friendThe}. And they all drifted off to the sweetest dreams.",
+    "And just like that, the night's big job was done. {Name} yawned the biggest yawn in all of {placeThe}. {FriendThe} tucked a blanket of leaves around {name}, and the stars hummed a lullaby. Eyes closed. Breathing slow. And {name} the {kind} fell fast asleep.",
     "When {name} finally got home, everything was quiet and still. {Name} put {itemThe} on the windowsill, where it shone like a tiny star. 'What an adventure,' said {friendThe} sleepily. 'Same time tomorrow?' {Name} smiled, closed both eyes, and dreamed of everything they would do next.",
-    "The stars twinkled 'well done!' as {name} and {friendThe} made their way home. They had been brave, kind and clever, and now it was time to rest. {Name} curled up warm and cozy, {itemThe} tucked close, and the night whispered: sleep tight, little {kind}."
+    "The stars twinkled 'well done' as everyone made their way home. They had been brave, and kind, and clever, and now it was time to rest. {Name} curled up warm and cozy, {itemThe} tucked close, and the night whispered, sleep tight, little {kind}."
+  ],
+  goodnight:[
+    "Goodnight, little {fkind}. Goodnight, {helpedName}. Goodnight to {placeThe}. Goodnight, stars, and goodnight, moon. And goodnight, {name}. The End."
+  ],
+  winddown:[
+    "Now it is your turn to rest. Snuggle down under your blanket. Take a slow, deep breath in. And let it out. Another slow breath in. And out. Your arms are heavy and warm. Your legs are heavy and warm. Your eyes are getting sleepy. Just like {name}, you were brave and kind today. Goodnight. Sleep tight."
   ]
 };
-/* ---------- helpers ---------- */
+</script>
+<script>
+{
+/* =========================================================
+   3. HOW THE APP WORKS (you usually won't need to change this part)
+   ========================================================= */
 const $=id=>document.getElementById(id);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const two=a=>{const c=[...a].sort(()=>Math.random()-.5);return c.slice(0,2)};
+const two=a=>[...a].sort(()=>Math.random()-.5).slice(0,2);
 const the=s=>s.replace(/^(a|an) /,'the ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>{const s=v[k[0].toLowerCase()+k.slice(1)];if(s==null)return m;return k[0]===k[0].toUpperCase()?s[0].toUpperCase()+s.slice(1):s})}
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>{const s=v[k[0].toLowerCase()+k.slice(1)];if(s==null)return m;return k[0]===k[0].toUpperCase()?cap(s):s})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-/* ---------- state ---------- */
-let sel={hero:0,place:0,friend:0,item:0,goal:0},name=pick(NAMES);
-try{const s=JSON.parse(localStorage.getItem('bedtime')||'null');if(s){Object.assign(sel,s.sel);name=s.name||name}}catch(e){}
-const save=()=>{try{localStorage.setItem('bedtime',JSON.stringify({sel,name}))}catch(e){}};
+/* ---------- saved settings ---------- */
+const S={name:pick(NAMES),rate:1.0,pitch:1.08,choices:true,music:true,vol:0.5,sleep:10};
+let sel={hero:0,place:0,friend:0,item:0,goal:0};
+try{const d=JSON.parse(localStorage.getItem('bedtime2')||'null');if(d){Object.assign(S,d.S||{});Object.assign(sel,d.sel||{})}}catch(e){}
+for(const k of ORDER)if(!(sel[k]<K[k].opts.length))sel[k]=0;
+const save=()=>{try{localStorage.setItem('bedtime2',JSON.stringify({S,sel}))}catch(e){}};
 
-/* ---------- builder UI ---------- */
-function drawCats(){
-  $('cats').innerHTML=Object.entries(K).map(([key,c])=>'<div class="cat"><h2>'+c.label+'</h2><div class="chips">'+
-    c.opts.map((o,i)=>'<button type="button" class="chip" data-k="'+key+'" data-i="'+i+'" aria-pressed="'+(sel[key]===i)+'">'+esc(Array.isArray(o)?o[0]:o)+'</button>').join('')+
-  '</div></div>').join('');
-}
-$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel[b.dataset.k]=+b.dataset.i;save();drawCats()});
-$('nm').value=name;
-$('nm').addEventListener('input',e=>{name=e.target.value;save()});
-$('surprise').addEventListener('click',()=>{for(const k in K)sel[k]=Math.floor(Math.random()*K[k].opts.length);name=pick(NAMES);$('nm').value=name;save();drawCats()});
+/* ---------- screens ---------- */
+const SCREENS=['home','pick','ready','story','night'];
+function show(id){for(const s of SCREENS)$(s).hidden=s!==id;document.body.classList.toggle('dark',id==='night');window.scrollTo(0,0)}
 
-/* ---------- 3. BUILD THE STORY ---------- */
-let v,plan,step,text;
-function words(){
-  const h=K.hero.opts[sel.hero],f=K.friend.opts[sel.friend],it=K.item.opts[sel.item],ob=pick(OBSTACLES);
-  const n=(name.trim()||pick(NAMES));
-  return{name:n,hero:h[0],heroThe:the(h[0]),kind:h[1],place:K.place.opts[sel.place],friend:f[0],friendThe:the(f[0]),fkind:f[1],item:it,itemThe:the(it),goal:K.goal.opts[sel.goal],obstacle:ob,obstacleThe:the(ob)};
-}
-function start(){
-  v=words();
-  plan={open:pick(T.open),ask1:pick(T.ask1),paths:two(T.paths),ask2:pick(T.ask2),tries:two(T.tries),end:pick(T.end)};
-  step=0;text=[];
-  $('title').textContent=fill('{Name} and {itemThe}',v);
-  $('builder').hidden=true;$('story').hidden=false;$('msg').textContent='';
-  add(fill(plan.open,v));render();
-  $('story').scrollIntoView({behavior:'smooth'});
-}
-function add(p,you){text.push({p,you})}
-const ask=(q,opts)=>'<div class="ask">'+esc(fill(q,v))+'</div><div class="choices">'+opts.map((o,i)=>'<button type="button" class="choice" data-c="'+i+'">'+esc(fill(o.l,v))+'</button>').join('')+'</div>';
-function render(){
-  $('dots').innerHTML=[0,1,2].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('');
-  let h=text.map((x,i)=>'<p class="'+(x.you?'you':'')+(i>=text.length-2?' new':'')+'">'+esc(x.p)+'</p>').join('');
-  if(step===0)h+=ask(plan.ask1,plan.paths);
-  else if(step===1)h+=ask(plan.ask2,plan.tries);
-  else h+='<div class="end">The End</div>';
-  $('book').innerHTML=h;
-}
-$('book').addEventListener('click',e=>{
-  const b=e.target.closest('.choice');if(!b)return;
-  const o=(step===0?plan.paths:plan.tries)[+b.dataset.c];
-  add('You chose: '+fill(o.l,v),true);
-  add(fill(pick(o.t),v));
-  if(step===1)add(fill(plan.end,v));
-  step++;render();
-});
-$('go').addEventListener('click',start);
-$('again').addEventListener('click',start);
-$('change').addEventListener('click',()=>{stopRead();$('story').hidden=true;$('builder').hidden=false;$('builder').scrollIntoView({behavior:'smooth'})});
-
-
- const plain=()=>$('title').textContent+'\n\n'+text.filter(x=>!x.you).map(x=>x.p).join('\n\n')+(step>1?'\n\nThe End':'');
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain());$('msg').textContent='Story copied.'}catch(e){$('msg').textContent='Copy was blocked. Select the text and copy it instead.'}});
-/* ---------- read aloud: gentle voice ---------- */
-const GENTLE=['Jenny','Aria','Ava','Emma','Samantha','Zira','Hazel','Susan','Karen','Moira','Tessa','Female'];
-let voices=[];
-function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){}}
-loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
-function gentleVoice(){
-  loadVoices();
-  const en=voices.filter(x=>/^en/i.test(x.lang));
+/* ---------- voice ---------- */
+const hasTTS='speechSynthesis' in window;
+const GENTLE=['Jenny','Aria','Ava','Emma','Samantha','Zira','Hazel','Susan','Karen','Moira','Tessa','Serena','Female'];
+let voice=null,tok=0,keep=[];
+function findVoice(){
+  if(!hasTTS)return null;
+  let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
+  const en=vs.filter(x=>/^en/i.test(x.lang));
   for(const n of GENTLE){const f=en.find(x=>x.name.includes(n)&&x.localService);if(f)return f}
   for(const n of GENTLE){const f=en.find(x=>x.name.includes(n));if(f)return f}
   return en[0]||null;
 }
-let reading=false,queue=[];
-function stopRead(){reading=false;queue=[];try{speechSynthesis.cancel()}catch(e){}$('read').textContent='Read aloud'}
-$('read').addEventListener('click',()=>{
-  if(reading){stopRead();return}
-  if(!('speechSynthesis' in window)){$('msg').textContent='Read aloud is not available in this browser.';return}
-  speechSynthesis.cancel();
-  const voice=gentleVoice();
-  const parts=plain().split(/\n\n+/).filter(Boolean);
-  reading=true;$('read').textContent='Stop reading';
-  $('msg').textContent=voice?'Reading with: '+voice.name:'Reading with the default voice';
-  queue=parts.map((p,i)=>{
-    const u=new SpeechSynthesisUtterance(p);
-    if(voice){u.voice=voice;u.lang=voice.lang}
-    u.rate=1.0;u.pitch=1.08;
-    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'){$('msg').textContent='Voice error: '+e.error;stopRead()}};
-    if(i===parts.length-1)u.onend=stopRead;
-    return u;
+if(hasTTS){try{voice=findVoice();speechSynthesis.onvoiceschanged=()=>{voice=findVoice();showVoice()}}catch(e){}}
+function splitSentences(t){
+  const raw=(t.match(/[^.!?]+[.!?]+['")]*\s*|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean),out=[];
+  for(const s of raw){if(out.length&&/^[a-z]/.test(s))out[out.length-1]+=' '+s;else out.push(s)}
+  return out;
+}
+function hush(){tok++;keep=[];if(hasTTS){try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}duck(false)}
+// say(list of sentences) -> resolves when finished or interrupted
+function say(parts,{rate=S.rate,onPart}={}){
+  parts=Array.isArray(parts)?parts:[parts];
+  return new Promise(res=>{
+    if(!hasTTS){let i=0;const step=()=>{if(i>=parts.length)return res();onPart&&onPart(i);i++;setTimeout(step,900)};return step()}
+    const my=++tok;let i=0;duck(true);
+    try{speechSynthesis.resume()}catch(e){}
+    const next=()=>{
+      if(my!==tok)return res();
+      if(i>=parts.length){duck(false);return res()}
+      if(!voice)voice=findVoice();
+      const text=parts[i];onPart&&onPart(i);i++;
+      const u=new SpeechSynthesisUtterance(text);
+      if(voice){u.voice=voice;u.lang=voice.lang}
+      u.rate=rate;u.pitch=S.pitch;
+      let done=false;
+      const fin=()=>{if(done)return;done=true;clearTimeout(guard);setTimeout(next,280)};
+      const guard=setTimeout(fin,2500+text.length*110/rate);
+      u.onend=fin;u.onerror=fin;keep.push(u);
+      try{speechSynthesis.speak(u)}catch(e){fin()}
+    };
+    next();
   });
-  queue.forEach(u=>speechSynthesis.speak(u));
-});
+}
 
-drawCats();
+/* ---------- music box (made in code; Brahms' Lullaby and Twinkle Twinkle) ---------- */
+let ac=null,master=null,musicOn=false,mTimer=null,nextT=0,noteI=0,songI=0,ducked=false;
+const BEAT=0.62;
+const SONGS=[
+  [[64,.5],[64,.5],[67,1.5],[64,.5],[64,.5],[67,2],[64,.5],[67,.5],[72,1],[71,1.5],[69,.5],[69,1],[67,1],[62,.5],[64,.5],[65,1],[62,1],[62,.5],[64,.5],[65,2],[62,.5],[65,.5],[71,.5],[69,.5],[67,1],[71,1],[72,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[67,1],[69,1],[67,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[64,1],[62,1],[60,3]],
+  [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,3]]
+];
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function audio(){
+  try{
+    if(!ac){
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+      ac=new AC();master=ac.createGain();master.gain.value=0;
+      const d=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();
+      d.delayTime.value=0.31;fb.gain.value=0.32;wet.gain.value=0.3;
+      master.connect(ac.destination);master.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(ac.destination);
+    }
+    if(ac.state==='suspended')ac.resume();
+    return true;
+  }catch(e){return false}
+}
+function pluck(f,t){
+  [[1,.55,2.4],[2,.18,1],[3.01,.07,.6]].forEach(([m,a,len])=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=f*m;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+len+0.05);
+  });
+}
+function sched(){
+  if(!ac)return;
+  while(nextT<ac.currentTime+0.7){
+    const song=SONGS[songI],[n,b]=song[noteI];
+    pluck(hz(n),nextT);nextT+=b*BEAT;noteI++;
+    if(noteI>=song.length){noteI=0;songI=(songI+1)%SONGS.length;nextT+=BEAT*3}
+  }
+}
+const level=()=>S.vol*0.3*(ducked?0.4:1);
+function ramp(x,secs){if(!ac)return;const g=master.gain,now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(x,now+secs)}
+function musicStart(){
+  if(!audio())return;
+  if(!musicOn){musicOn=true;noteI=0;nextT=ac.currentTime+0.25;clearInterval(mTimer);mTimer=setInterval(sched,120);sched()}
+  ramp(level(),1.5);markMusic();
+}
+function musicStop(secs=1.2){
+  if(!musicOn)return;musicOn=false;ramp(0,secs);markMusic();
+  setTimeout(()=>{if(!musicOn)clearInterval(mTimer)},secs*1000+200);
+}
+function duck(on){ducked=on;if(musicOn)ramp(level(),0.6)}
+function markMusic(){$('mus').classList.toggle('off',!musicOn)}
+
+/* ---------- keep the screen awake while reading ---------- */
+let wl=null,awake=false;
+async function wake(on){awake=on;try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&awake)wake(true)});
+
+/* ---------- home ---------- */
+$('nm').value=S.name;
+$('nm').addEventListener('input',e=>{S.name=e.target.value;save()});
+function unlock(){audio();if(hasTTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
+$('make').addEventListener('click',()=>{unlock();stepI=0;showStep()});
+$('surprise').addEventListener('click',()=>{unlock();for(const k of ORDER)sel[k]=Math.floor(Math.random()*K[k].opts.length);save();showReady()});
+
+/* ---------- picking keywords ---------- */
+let stepI=0;
+function showStep(){
+  show('pick');
+  const key=ORDER[stepI],c=K[key];
+  $('pdots').innerHTML=ORDER.map((_,i)=>'<i class="'+(i<=stepI?'on':'')+'"></i>').join('');
+  $('q').textContent=c.q;
+  $('tiles').innerHTML=c.opts.map((o,i)=>'<button type="button" class="tile'+(sel[key]===i?' on':'')+'" data-i="'+i+'"><b>'+o.e+'</b>'+esc(cap(o.t))+'</button>').join('');
+  hush();if(S.choices)say(c.q);
+}
+let picking=false;
+$('tiles').addEventListener('click',async e=>{
+  const b=e.target.closest('.tile');if(!b||picking)return;picking=true;
+  const key=ORDER[stepI];sel[key]=+b.dataset.i;save();
+  for(const t of $('tiles').children)t.classList.toggle('on',t===b);
+  hush();
+  if(S.choices)await Promise.race([say(cap(K[key].opts[sel[key]].t)+'!'),sleep(3000)]);else await sleep(350);
+  picking=false;
+  if(stepI<ORDER.length-1){stepI++;showStep()}else showReady();
+});
+$('back').addEventListener('click',()=>{hush();if(stepI>0){stepI--;showStep()}else show('home')});
+$('hear').addEventListener('click',()=>{hush();say(K[ORDER[stepI]].q)});
+
+/* ---------- ready ---------- */
+const heroName=()=>(S.name||'').trim()||NAMES[0];
+function summary(){
+  const o=k=>K[k].opts[sel[k]].t;
+  return 'Tonight, <b>'+esc(heroName())+'</b>, '+esc(o('hero'))+' from '+esc(o('place'))+', goes on an adventure with '+esc(o('friend'))+', carrying '+esc(o('item'))+', to '+esc(o('goal'))+'.';
+}
+function showReady(){
+  show('ready');$('sum').innerHTML=summary();
+  hush();if(S.choices)say(splitSentences($('sum').textContent+' Press start when you are snuggled in.'));
+}
+$('back2').addEventListener('click',()=>{hush();stepI=ORDER.length-1;showStep()});
+$('again1').addEventListener('click',()=>{hush();stepI=0;showStep()});
+
+/* ---------- the story ---------- */
+let run=0,v=null;
+function words(){
+  const o=k=>K[k].opts[sel[k]],ob=pick(OBSTACLES);
+  return{name:heroName(),hero:o('hero').t,kind:o('hero').k,place:o('place').t,placeThe:the(o('place').t),
+    friend:o('friend').t,friendThe:the(o('friend').t),fkind:o('friend').k,item:o('item').t,itemThe:the(o('item').t),
+    goal:o('goal').t,obstacle:ob,obstacleThe:the(ob),helpedThe:'their new friend'};
+}
+function dots(n){$('sdots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')}
+async function readPage(paras,my,opts={}){
+  $('ask').hidden=true;
+  const list=[];let html='';
+  for(const p of paras){html+='<p>'+splitSentences(fill(p,v)).map(s=>{list.push(s);return '<span data-i="'+(list.length-1)+'">'+esc(s)+' </span>'}).join('')+'</p>'}
+  $('page').innerHTML=html;window.scrollTo(0,0);
+  const spans=$('page').querySelectorAll('span');
+  await say(list,{rate:opts.rate||S.rate,onPart:i=>{if(my!==run)return;spans.forEach((s,j)=>{s.classList.toggle('now',j===i);s.classList.toggle('done',j<i)});const s=spans[i];if(s&&s.getBoundingClientRect().bottom>innerHeight-40)s.scrollIntoView({block:'center',behavior:'smooth'})}});
+  if(my===run)spans.forEach(s=>{s.classList.remove('now');s.classList.add('done')});
+}
+function choose(q,opts,my){
+  return new Promise(res=>{
+    const qt=fill(q,v);
+    $('aq').textContent=qt;
+    const em=o=>o.e==='item'?K.item.opts[sel.item].e:o.e==='friend'?K.friend.opts[sel.friend].e:o.e;
+    $('atiles').innerHTML=opts.map((o,i)=>'<button type="button" class="tile" data-i="'+i+'"><b>'+em(o)+'</b>'+esc(fill(o.l,v))+'</button>').join('');
+    $('ask').hidden=false;
+    setTimeout(()=>$('ask').scrollIntoView({block:'end',behavior:'smooth'}),60);
+    $('atiles').onclick=e=>{
+      const b=e.target.closest('.tile');if(!b||my!==run)return;
+      $('atiles').onclick=null;b.classList.add('on');hush();
+      res(opts[+b.dataset.i]);
+    };
+    if(S.choices){
+      const a=fill(opts[0].l,v),b=fill(opts[1].l,v);
+      say([qt,a+'?',b+'?']);
+    }
+  });
+}
+async function story(){
+  const my=++run;
+  v=words();
+  const plan={open:pick(T.open),b1:pick(T.bridge1),a1:pick(T.ask1),paths:two(T.paths),b2:pick(T.bridge2),a2:pick(T.ask2),tries:two(T.tries),a3:pick(T.ask3),helps:two(T.helps),b3:pick(T.bridge3),end:pick(T.end)};
+  show('story');wake(true);
+  if(S.music)musicStart();else markMusic();
+  dots(0);await readPage([plan.open,plan.b1],my);if(my!==run)return;
+  let c=await choose(plan.a1,plan.paths,my);if(my!==run)return;
+  dots(1);await readPage([pick(c.t),plan.b2],my);if(my!==run)return;
+  c=await choose(plan.a2,plan.tries,my);if(my!==run)return;
+  dots(2);await readPage([pick(c.t)],my);if(my!==run)return;
+  c=await choose(plan.a3,plan.helps,my);if(my!==run)return;
+  v.helpedThe=c.w;v.helpedName=c.w.replace(/^the /,'');
+  dots(3);await readPage([pick(c.t),plan.b3,plan.end,pick(T.goodnight)],my);if(my!==run)return;
+  await sleep(1500);if(my!==run)return;
+  await readPage([pick(T.winddown)],my,{rate:Math.max(0.6,S.rate*0.85)});if(my!==run)return;
+  goodnight();
+}
+$('start').addEventListener('click',()=>{hush();story()});
+$('home2').addEventListener('click',()=>{run++;hush();musicStop();wake(false);show('home')});
+$('mus').addEventListener('click',()=>{if(musicOn){musicStop();S.music=false}else{S.music=true;musicStart()}save()});
+
+/* ---------- goodnight + sleep timer ---------- */
+let sleepT=null;
+function goodnight(){
+  show('night');$('gn').textContent='Goodnight, '+heroName();
+  clearTimeout(sleepT);
+  if(musicOn){
+    $('nightnote').textContent='The music will fade away in '+S.sleep+' minutes.';
+    sleepT=setTimeout(()=>{musicStop(60);$('nightnote').textContent='';setTimeout(()=>wake(false),61000)},S.sleep*60000);
+  }else{$('nightnote').textContent='';setTimeout(()=>wake(false),60000)}
+}
+$('another').addEventListener('click',()=>{clearTimeout(sleepT);show('home')});
+$('hush').addEventListener('click',()=>{clearTimeout(sleepT);musicStop(3);$('nightnote').textContent='';wake(false)});
+
+/* ---------- grown-up settings ---------- */
+function showVoice(){$('sVoice').textContent=hasTTS?(voice?voice.name:'Default voice'):'Read aloud is not available in this browser'}
+function rateLabel(){$('sRateV').textContent=Math.round(S.rate*100)+'% speed'}
+$('gear').addEventListener('click',()=>{
+  $('sRate').value=S.rate;$('sChoices').checked=S.choices;$('sMusic').checked=S.music;$('sVol').value=S.vol;$('sSleep').value=String(S.sleep);
+  rateLabel();showVoice();$('settings').hidden=false;
+});
+$('sRate').addEventListener('input',e=>{S.rate=+e.target.value;rateLabel();save()});
+$('sChoices').addEventListener('change',e=>{S.choices=e.target.checked;save()});
+$('sMusic').addEventListener('change',e=>{S.music=e.target.checked;save()});
+$('sVol').addEventListener('input',e=>{S.vol=+e.target.value;if(musicOn)ramp(level(),0.3);save()});
+$('sSleep').addEventListener('change',e=>{S.sleep=+e.target.value;save()});
+$('sTest').addEventListener('click',()=>{unlock();hush();voice=findVoice();showVoice();say('Once upon a time, there was a sleepy little story.')});
+$('sDone').addEventListener('click',()=>{hush();$('settings').hidden=true});
+$('settings').addEventListener('click',e=>{if(e.target.id==='settings'){hush();$('settings').hidden=true}});
+
+show('home');
 }
 </script>
 </body></html>
