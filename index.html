@@ -246,7 +246,7 @@ $('read').addEventListener('click',()=>{
   queue=parts.map((p,i)=>{
     const u=new SpeechSynthesisUtterance(p);
     if(voice){u.voice=voice;u.lang=voice.lang}
-    u.rate=0.8;u.pitch=1.05;
+    u.rate=1.0;u.pitch=1.08;
     u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'){$('msg').textContent='Voice error: '+e.error;stopRead()}};
     if(i===parts.length-1)u.onend=stopRead;
     return u;
