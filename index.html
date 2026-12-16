@@ -218,15 +218,29 @@ $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
 $('change').addEventListener('click',()=>{stopRead();$('story').hidden=true;$('builder').hidden=false;$('builder').scrollIntoView({behavior:'smooth'})});
 
-/* ---------- extras: copy + read aloud ---------- */
-const plain=()=>$('title').textContent+'\n\n'+text.filter(x=>!x.you).map(x=>x.p).join('\n\n')+(step>1?'\n\nThe End':'');
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain());$('msg').textContent='Story copied.'}catch(e){$('msg').textContent='Copy was blocked. Select the text and copy it instead.'}});
-function stopRead(){try{speechSynthesis.cancel()}catch(e){}$('read').textContent='Read aloud'}
+/* ---------- read aloud: gentle voice ---------- */
+const GENTLE=['Microsoft Jenny','Microsoft Aria','Microsoft Ava','Microsoft Emma','Samantha','Google UK English Female','Google US English','Karen','Moira','Tessa','Microsoft Zira'];
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+function gentleVoice(){
+  const vs=speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en'));
+  for(const n of GENTLE){const f=vs.find(x=>x.name.includes(n));if(f)return f}
+  return vs[0]||null;
+}
+let reading=false;
+function stopRead(){reading=false;try{speechSynthesis.cancel()}catch(e){}$('read').textContent='Read aloud'}
 $('read').addEventListener('click',()=>{
   try{
-    if(speechSynthesis.speaking){stopRead();return}
-    const u=new SpeechSynthesisUtterance(plain());u.rate=.85;u.pitch=1.05;u.onend=stopRead;
-    speechSynthesis.speak(u);$('read').textContent='Stop reading';
+    if(reading){stopRead();return}
+    const voice=gentleVoice();
+    const parts=plain().split(/\n\n+/);
+    reading=true;$('read').textContent='Stop reading';
+    parts.forEach((p,i)=>{
+      const u=new SpeechSynthesisUtterance(p);
+      if(voice)u.voice=voice;
+      u.rate=0.78;u.pitch=1.1;u.volume=0.9;
+      if(i===parts.length-1)u.onend=stopRead;
+      speechSynthesis.speak(u);
+    });
   }catch(e){$('msg').textContent='Read aloud is not available in this browser.'}
 });
 
