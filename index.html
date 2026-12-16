@@ -221,30 +221,37 @@ $('change').addEventListener('click',()=>{stopRead();$('story').hidden=true;$('b
 
  const plain=()=>$('title').textContent+'\n\n'+text.filter(x=>!x.you).map(x=>x.p).join('\n\n')+(step>1?'\n\nThe End':'');
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain());$('msg').textContent='Story copied.'}catch(e){$('msg').textContent='Copy was blocked. Select the text and copy it instead.'}});
-  /* ---------- read aloud: gentle voice ---------- */
-const GENTLE=['Microsoft Jenny','Microsoft Aria','Microsoft Ava','Microsoft Emma','Samantha','Google UK English Female','Google US English','Karen','Moira','Tessa','Microsoft Zira'];
-try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+/* ---------- read aloud: gentle voice ---------- */
+const GENTLE=['Jenny','Aria','Ava','Emma','Samantha','Zira','Hazel','Susan','Karen','Moira','Tessa','Female'];
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 function gentleVoice(){
-  const vs=speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en'));
-  for(const n of GENTLE){const f=vs.find(x=>x.name.includes(n));if(f)return f}
-  return vs[0]||null;
+  loadVoices();
+  const en=voices.filter(x=>/^en/i.test(x.lang));
+  for(const n of GENTLE){const f=en.find(x=>x.name.includes(n)&&x.localService);if(f)return f}
+  for(const n of GENTLE){const f=en.find(x=>x.name.includes(n));if(f)return f}
+  return en[0]||null;
 }
-let reading=false;
-function stopRead(){reading=false;try{speechSynthesis.cancel()}catch(e){}$('read').textContent='Read aloud'}
+let reading=false,queue=[];
+function stopRead(){reading=false;queue=[];try{speechSynthesis.cancel()}catch(e){}$('read').textContent='Read aloud'}
 $('read').addEventListener('click',()=>{
-  try{
-    if(reading){stopRead();return}
-    const voice=gentleVoice();
-    const parts=plain().split(/\n\n+/);
-    reading=true;$('read').textContent='Stop reading';
-    parts.forEach((p,i)=>{
-      const u=new SpeechSynthesisUtterance(p);
-      if(voice)u.voice=voice;
-      u.rate=0.78;u.pitch=1.1;u.volume=0.9;
-      if(i===parts.length-1)u.onend=stopRead;
-      speechSynthesis.speak(u);
-    });
-  }catch(e){$('msg').textContent='Read aloud is not available in this browser.'}
+  if(reading){stopRead();return}
+  if(!('speechSynthesis' in window)){$('msg').textContent='Read aloud is not available in this browser.';return}
+  speechSynthesis.cancel();
+  const voice=gentleVoice();
+  const parts=plain().split(/\n\n+/).filter(Boolean);
+  reading=true;$('read').textContent='Stop reading';
+  $('msg').textContent=voice?'Reading with: '+voice.name:'Reading with the default voice';
+  queue=parts.map((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p);
+    if(voice){u.voice=voice;u.lang=voice.lang}
+    u.rate=0.8;u.pitch=1.05;
+    u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'){$('msg').textContent='Voice error: '+e.error;stopRead()}};
+    if(i===parts.length-1)u.onend=stopRead;
+    return u;
+  });
+  queue.forEach(u=>speechSynthesis.speak(u));
 });
 
 drawCats();
