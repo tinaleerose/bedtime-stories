@@ -218,7 +218,10 @@ $('go').addEventListener('click',start);
 $('again').addEventListener('click',start);
 $('change').addEventListener('click',()=>{stopRead();$('story').hidden=true;$('builder').hidden=false;$('builder').scrollIntoView({behavior:'smooth'})});
 
-/* ---------- read aloud: gentle voice ---------- */
+
+ const plain=()=>$('title').textContent+'\n\n'+text.filter(x=>!x.you).map(x=>x.p).join('\n\n')+(step>1?'\n\nThe End':'');
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain());$('msg').textContent='Story copied.'}catch(e){$('msg').textContent='Copy was blocked. Select the text and copy it instead.'}});
+  /* ---------- read aloud: gentle voice ---------- */
 const GENTLE=['Microsoft Jenny','Microsoft Aria','Microsoft Ava','Microsoft Emma','Samantha','Google UK English Female','Google US English','Karen','Moira','Tessa','Microsoft Zira'];
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function gentleVoice(){
