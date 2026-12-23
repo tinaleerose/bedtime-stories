@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#141a3a">
 <title>Bedtime story builder (name and pet)</title>
-<meta name="claude:search" content="A tablet bedtime story app for children. The child types their own name and their pet's name, taps big picture choices for a hero, place, friend, magic item, goal and pet, then the app narrates a choose-your-own-adventure story where the child and their pet join in, with music-box lullabies, a calming wind-down and a sleep timer. Night-sky design with a moon and stars.">
+<meta name="claude:search" content="A tablet bedtime story app for children. The child types their own name and their pet's name, taps big picture choices for a hero, place, friend, magic item, goal and pet, then the app narrates a choose-your-own-adventure story where the child and their pet join in, with a choice of music box, piano or harp lullabies or rain and ocean sounds, a calming wind-down, a sleep timer and a grown-up setting to choose a gentle, natural storyteller voice. Night-sky design with a moon and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -85,6 +85,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <style>
 #ready .card{background:var(--bg2);border-radius:30px;padding:clamp(20px,4vw,36px);font-size:clamp(22px,3vw,28px);line-height:1.5;margin-bottom:26px}
 #ready .card b{color:var(--moon);font-weight:700}
+#ready .card{margin-bottom:18px}
+#ready h3{font-size:24px;color:var(--soft)}
+.mtiles{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 26px}
+.mt{background:var(--bg2);border:3px solid var(--bg3);border-radius:20px;padding:8px 18px 8px 12px;min-height:64px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.mt b{font-size:30px;font-weight:400;line-height:1}
+.mt:active{transform:scale(.96)}
+.mt.on{border-color:var(--moon);background:#2f3876}
 .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 </style>
 <section id="ready" class="screen" hidden>
@@ -94,6 +101,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </div>
   <h2>Your story is ready!</h2>
   <div class="card" id="sum"></div>
+  <h3>Music tonight</h3>
+  <div class="mtiles" id="mtiles"></div>
   <div class="row"><button class="btn big" id="start" type="button">Start the story</button><button class="btn" id="again1" type="button">Pick again</button></div>
 </section>
 
@@ -154,10 +163,14 @@ body.dark{background:#070918}
     <p class="note">These are saved on this device.</p>
     <div class="set"><label for="sRate">Reading speed<small id="sRateV"></small></label><input type="range" id="sRate" min="0.7" max="1.2" step="0.05"></div>
     <div class="set"><label for="sChoices">Read choices out loud<small>Helps kids who can't read yet</small></label><input type="checkbox" id="sChoices"></div>
-    <div class="set"><label for="sMusic">Music box lullabies</label><input type="checkbox" id="sMusic"></div>
+    <div class="set"><label for="sMusic">Music<small>Lullabies or sleepy sounds</small></label><input type="checkbox" id="sMusic"></div>
+    <div class="set"><label for="sSound">Music sound</label><select id="sSound"></select></div>
+    <div class="set"><label for="sSong">Lullaby<small>For the music box, piano and harp</small></label><select id="sSong"><option value="all">All three, taking turns</option><option value="0">Brahms' Lullaby</option><option value="1">Twinkle, Twinkle</option><option value="2">Are You Sleeping?</option></select></div>
     <div class="set"><label for="sVol">Music volume</label><input type="range" id="sVol" min="0.1" max="1" step="0.05"></div>
     <div class="set"><label for="sSleep">Music keeps playing after the story for</label><select id="sSleep"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
-    <div class="set"><label>Voice<small id="sVoice">Chosen automatically</small></label><button class="btn" id="sTest" type="button">Test</button></div>
+    <div class="set"><label for="sVoiceSel">Storyteller voice<small id="sVoice">Voices with Premium, Enhanced or Natural in the name sound the most like a real person</small></label><button class="btn" id="sTest" type="button">Test</button></div>
+    <div class="set" style="border-top:0;padding-top:0;grid-template-columns:minmax(0,1fr)"><select id="sVoiceSel" style="width:100%"></select></div>
+    <div class="set"><label for="sPitch">Voice pitch<small id="sPitchV"></small></label><input type="range" id="sPitch" min="0.8" max="1.2" step="0.02"></div>
     <div class="row" style="margin-top:18px"><button class="btn big" id="sDone" type="button">Done</button></div>
   </div>
 </div>
@@ -340,10 +353,11 @@ function fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>{const s=v[k[0].toLowerC
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- saved settings ---------- */
-const S={name:pick(NAMES),kid:'',petName:'',rate:1.0,pitch:1.08,choices:true,music:true,vol:0.5,sleep:10};
+const S={name:pick(NAMES),kid:'',petName:'',rate:0.9,pitch:1.0,voiceName:'',choices:true,music:true,sound:'box',song:'all',vol:0.5,sleep:10};
 let sel={hero:0,place:0,friend:0,item:0,goal:0,pet:0};
 try{const d=JSON.parse(localStorage.getItem('bedtime2')||'null');if(d){Object.assign(S,d.S||{});Object.assign(sel,d.sel||{})}}catch(e){}
 for(const k of ORDER)if(!(sel[k]<K[k].opts.length))sel[k]=0;
+if(S.pitch===1.08)S.pitch=1.0; // old default was a little high and robotic
 const save=()=>{try{localStorage.setItem('bedtime2',JSON.stringify({S,sel}))}catch(e){}};
 
 /* ---------- screens ---------- */
@@ -352,17 +366,36 @@ function show(id){for(const s of SCREENS)$(s).hidden=s!==id;document.body.classL
 
 /* ---------- voice ---------- */
 const hasTTS='speechSynthesis' in window;
-const GENTLE=['Jenny','Aria','Ava','Emma','Samantha','Zira','Hazel','Susan','Karen','Moira','Tessa','Serena','Female'];
+// Voices that sound most like a real, gentle person come first.
+// Premium/Enhanced = Apple's downloadable voices; Natural = Microsoft Edge's online voices.
+const BEST=['Ava (Premium)','Zoe (Premium)','Samantha (Enhanced)','Ava (Enhanced)','Zoe (Enhanced)','Allison (Enhanced)','Susan (Enhanced)','Serena (Premium)','Kate (Premium)',
+  'Jenny Online (Natural)','Aria Online (Natural)','Emma Online (Natural)','Michelle Online (Natural)','Libby Online (Natural)','Sonia Online (Natural)','Natasha Online (Natural)','Clara Online (Natural)'];
+const GENTLE=['Ava','Zoe','Samantha','Jenny','Aria','Emma','Allison','Susan','Serena','Karen','Moira','Tessa','Kate','Hazel','Google US English','Google UK English Female','Zira','Female'];
+const NOTKID=/Ana |Child|Kid|Junior|Grandpa|Grandma|Bubbles|Bad News|Boing|Cellos|Whisper|Zarvox|Trinoids|Jester|Organ|Superstar|Albert|Bahh|Bells/i;
 let voice=null,tok=0,keep=[];
+function allVoices(){let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}return vs.filter(x=>/^en/i.test(x.lang)&&!NOTKID.test(x.name))}
+function score(x){
+  const n=x.name;let sc=0;
+  const b=BEST.findIndex(w=>n.includes(w));if(b>=0)sc+=1000-b*10;
+  if(/Premium/i.test(n))sc+=400;if(/Enhanced/i.test(n))sc+=300;if(/Natural|Neural/i.test(n))sc+=350;
+  const g=GENTLE.findIndex(w=>n.includes(w));if(g>=0)sc+=100-g;
+  if(/^en-US/i.test(x.lang))sc+=5;
+  return sc;
+}
+const ranked=()=>allVoices().sort((a,b)=>score(b)-score(a));
 function findVoice(){
   if(!hasTTS)return null;
-  let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
-  const en=vs.filter(x=>/^en/i.test(x.lang));
-  for(const n of GENTLE){const f=en.find(x=>x.name.includes(n)&&x.localService);if(f)return f}
-  for(const n of GENTLE){const f=en.find(x=>x.name.includes(n));if(f)return f}
-  return en[0]||null;
+  const vs=ranked();
+  if(S.voiceName){const f=vs.find(x=>x.name===S.voiceName);if(f)return f}
+  return vs[0]||null;
 }
-if(hasTTS){try{voice=findVoice();speechSynthesis.onvoiceschanged=()=>{voice=findVoice();showVoice()}}catch(e){}}
+function fillVoices(){
+  const sel=$('sVoiceSel');if(!sel)return;
+  const vs=ranked();
+  sel.innerHTML='<option value="">Best voice (automatic)</option>'+vs.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+(score(x)>=300?'  \u2605':'')+'</option>').join('');
+  sel.value=vs.some(x=>x.name===S.voiceName)?S.voiceName:'';
+}
+if(hasTTS){try{voice=findVoice();speechSynthesis.onvoiceschanged=()=>{voice=findVoice();showVoice();fillVoices()}}catch(e){}}
 function splitSentences(t){
   const raw=(t.match(/[^.!?]+[.!?]+['")]*\s*|[^.!?]+$/g)||[t]).map(s=>s.trim()).filter(Boolean),out=[];
   for(const s of raw){if(out.length&&/^[a-z]/.test(s))out[out.length-1]+=' '+s;else out.push(s)}
@@ -385,7 +418,7 @@ function say(parts,{rate=S.rate,onPart}={}){
       if(voice){u.voice=voice;u.lang=voice.lang}
       u.rate=rate;u.pitch=S.pitch;
       let done=false;
-      const fin=()=>{if(done)return;done=true;clearTimeout(guard);setTimeout(next,280)};
+      const fin=()=>{if(done)return;done=true;clearTimeout(guard);setTimeout(next,450)};
       const guard=setTimeout(fin,2500+text.length*110/rate);
       u.onend=fin;u.onerror=fin;keep.push(u);
       try{speechSynthesis.speak(u)}catch(e){fin()}
@@ -394,12 +427,23 @@ function say(parts,{rate=S.rate,onPart}={}){
   });
 }
 
-/* ---------- music box (made in code; Brahms' Lullaby and Twinkle Twinkle) ---------- */
-let ac=null,master=null,musicOn=false,mTimer=null,nextT=0,noteI=0,songI=0,ducked=false;
+/* ---------- music (all made in code, no sound files) ----------
+   Sounds: music box, soft piano, dreamy harp (these play the lullabies),
+   gentle rain and ocean waves (soft noise, no tune).
+   Lullabies: Brahms' Lullaby, Twinkle Twinkle, Are You Sleeping? (all very old, free to use)
+   Each note is [note number, beats]. 60 = middle C, 62 = D, 64 = E, 65 = F, 67 = G, 69 = A, 71 = B, 72 = high C. */
+const SOUNDS=[
+  {k:'box',l:'Music box',e:'\u{1F3B6}'},{k:'piano',l:'Soft piano',e:'\u{1F3B9}'},{k:'harp',l:'Dreamy harp',e:'\u{2728}'},
+  {k:'rain',l:'Gentle rain',e:'\u{1F327}\u{FE0F}'},{k:'ocean',l:'Ocean waves',e:'\u{1F30A}'},{k:'off',l:'No music',e:'\u{1F92B}'}];
+const isNature=k=>k==='rain'||k==='ocean';
+if(!SOUNDS.some(x=>x.k===S.sound&&x.k!=='off'))S.sound='box';
+if(!['all','0','1','2'].includes(String(S.song)))S.song='all';
+let ac=null,master=null,musicOn=false,mTimer=null,nextT=0,noteI=0,songI=0,ducked=false,noise=null;
 const BEAT=0.62;
 const SONGS=[
   [[64,.5],[64,.5],[67,1.5],[64,.5],[64,.5],[67,2],[64,.5],[67,.5],[72,1],[71,1.5],[69,.5],[69,1],[67,1],[62,.5],[64,.5],[65,1],[62,1],[62,.5],[64,.5],[65,2],[62,.5],[65,.5],[71,.5],[69,.5],[67,1],[71,1],[72,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[67,1],[69,1],[67,2],[60,.5],[60,.5],[72,2],[69,.5],[65,.5],[67,2],[64,.5],[60,.5],[65,1],[64,1],[62,1],[60,3]],
-  [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,3]]
+  [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,3]],
+  [[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[64,1],[65,1],[67,2],[67,.5],[69,.5],[67,.5],[65,.5],[64,1],[60,1],[67,.5],[69,.5],[67,.5],[65,.5],[64,1],[60,1],[60,1],[55,1],[60,2],[60,1],[55,1],[60,3]]
 ];
 const hz=n=>440*Math.pow(2,(n-69)/12);
 function audio(){
@@ -415,32 +459,67 @@ function audio(){
     return true;
   }catch(e){return false}
 }
-function pluck(f,t){
-  [[1,.55,2.4],[2,.18,1],[3.01,.07,.6]].forEach(([m,a,len])=>{
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.type='sine';o.frequency.value=f*m;
-    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+0.006);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+len+0.05);
-  });
+// one sine tone with a quick start and a slow fade
+function tone(f,t,a,len,attack){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(a,t+attack);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+len+0.05);
 }
+function musicBox(f,t){tone(f,t,.55,2.4,.006);tone(f*2,t,.18,1,.006);tone(f*3.01,t,.07,.6,.006)}
+function piano(f,t){tone(f/2,t,.16,2.6,.008);tone(f,t,.42,3,.006);tone(f*2,t,.14,1.6,.006);tone(f*3,t,.05,.9,.006)}
+function harp(f,t){
+  const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='triangle';o.frequency.value=f;
+  fl.type='lowpass';fl.frequency.setValueAtTime(3200,t);fl.frequency.exponentialRampToValueAtTime(500,t+1.6);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);
+  o.connect(fl);fl.connect(g);g.connect(master);o.start(t);o.stop(t+2.3);
+  tone(f/2,t,.1,1.8,.004);
+}
+function playNote(f,t){if(S.sound==='piano')piano(f,t);else if(S.sound==='harp')harp(f,t);else musicBox(f,t)}
+const songList=()=>S.song==='all'?[0,1,2]:[+S.song];
 function sched(){
   if(!ac)return;
   while(nextT<ac.currentTime+0.7){
     const song=SONGS[songI],[n,b]=song[noteI];
-    pluck(hz(n),nextT);nextT+=b*BEAT;noteI++;
-    if(noteI>=song.length){noteI=0;songI=(songI+1)%SONGS.length;nextT+=BEAT*3}
+    playNote(hz(n),nextT);nextT+=b*BEAT;noteI++;
+    if(noteI>=song.length){noteI=0;const L=songList();songI=L[(L.indexOf(songI)+1)%L.length];nextT+=BEAT*3}
   }
 }
+// rain = soft hiss; ocean = deep rumble that swells and fades like waves
+function noiseStart(){
+  const kind=S.sound,len=ac.sampleRate*4,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(kind==='ocean'){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w*0.35}
+  const N=4000;for(let i=0;i<N;i++){const x=i/N;d[len-N+i]=d[len-N+i]*(1-x)+d[i]*x}
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=ac.createBiquadFilter(),g=ac.createGain();
+  if(kind==='ocean'){f.type='lowpass';f.frequency.value=700;g.gain.value=0.6}else{f.type='bandpass';f.frequency.value=2500;f.Q.value=0.4;g.gain.value=0.9}
+  src.connect(f);f.connect(g);g.connect(master);
+  let lfo=null;
+  if(kind==='ocean'){lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=0.1;lg.gain.value=0.45;lfo.connect(lg);lg.connect(g.gain);lfo.start()}
+  src.start();noise={src,lfo};
+}
+function noiseStop(){if(!noise)return;try{noise.src.stop();if(noise.lfo)noise.lfo.stop()}catch(e){}noise=null}
 const level=()=>S.vol*0.3*(ducked?0.4:1);
 function ramp(x,secs){if(!ac)return;const g=master.gain,now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(x,now+secs)}
 function musicStart(){
   if(!audio())return;
-  if(!musicOn){musicOn=true;noteI=0;nextT=ac.currentTime+0.25;clearInterval(mTimer);mTimer=setInterval(sched,120);sched()}
+  if(!musicOn){
+    musicOn=true;clearInterval(mTimer);noiseStop();
+    if(isNature(S.sound))noiseStart();
+    else{const L=songList();if(!L.includes(songI))songI=L[0];noteI=0;nextT=ac.currentTime+0.25;mTimer=setInterval(sched,120);sched()}
+  }
   ramp(level(),1.5);markMusic();
 }
 function musicStop(secs=1.2){
   if(!musicOn)return;musicOn=false;ramp(0,secs);markMusic();
-  setTimeout(()=>{if(!musicOn)clearInterval(mTimer)},secs*1000+200);
+  setTimeout(()=>{if(!musicOn){clearInterval(mTimer);noiseStop()}},secs*1000+200);
+}
+// change to a new sound or lullaby right away
+function musicSwitch(){
+  if(musicOn){musicOn=false;clearInterval(mTimer);noiseStop();if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime)}}
+  noteI=0;musicStart();
 }
 function duck(on){ducked=on;if(musicOn)ramp(level(),0.6)}
 function markMusic(){$('mus').classList.toggle('off',!musicOn)}
@@ -497,12 +576,24 @@ function summary(){
   else if(pk)s+=' And <b>'+esc(petName())+'</b> the '+esc(pk)+' is coming too!';
   return s;
 }
+function showMusic(){
+  const cur=S.music?S.sound:'off';
+  $('mtiles').innerHTML=SOUNDS.map(x=>'<button type="button" class="mt'+(x.k===cur?' on':'')+'" data-k="'+x.k+'"><b>'+x.e+'</b>'+esc(x.l)+'</button>').join('');
+}
+$('mtiles').addEventListener('click',e=>{
+  const b=e.target.closest('.mt');if(!b)return;
+  const k=b.dataset.k,x=SOUNDS.find(s=>s.k===k);
+  unlock();
+  if(k==='off'){S.music=false;musicStop(0.6)}else{S.music=true;S.sound=k;musicSwitch()}
+  save();showMusic();
+  hush();if(S.choices)say(x.l+'!');
+});
 function showReady(){
-  show('ready');$('sum').innerHTML=summary();
+  show('ready');$('sum').innerHTML=summary();showMusic();
   hush();if(S.choices)say(splitSentences($('sum').textContent+' Press start when you are snuggled in.'));
 }
-$('back2').addEventListener('click',()=>{hush();stepI=ORDER.length-1;showStep()});
-$('again1').addEventListener('click',()=>{hush();stepI=0;showStep()});
+$('back2').addEventListener('click',()=>{hush();musicStop();stepI=ORDER.length-1;showStep()});
+$('again1').addEventListener('click',()=>{hush();musicStop();stepI=0;showStep()});
 
 /* ---------- the story ---------- */
 let run=0,v=null;
@@ -573,7 +664,7 @@ function goodnight(){
   show('night');$('gn').textContent='Goodnight, '+(kidName()||heroName());
   clearTimeout(sleepT);
   if(musicOn){
-    $('nightnote').textContent='The music will fade away in '+S.sleep+' minutes.';
+    $('nightnote').textContent='The '+(isNature(S.sound)?'sounds':'music')+' will fade away in '+S.sleep+' minutes.';
     sleepT=setTimeout(()=>{musicStop(60);$('nightnote').textContent='';setTimeout(()=>wake(false),61000)},S.sleep*60000);
   }else{$('nightnote').textContent='';setTimeout(()=>wake(false),60000)}
 }
@@ -581,18 +672,24 @@ $('another').addEventListener('click',()=>{clearTimeout(sleepT);petPick=pick(PET
 $('hush').addEventListener('click',()=>{clearTimeout(sleepT);musicStop(3);$('nightnote').textContent='';wake(false)});
 
 /* ---------- grown-up settings ---------- */
-function showVoice(){$('sVoice').textContent=hasTTS?(voice?voice.name:'Default voice'):'Read aloud is not available in this browser'}
+function showVoice(){if(!hasTTS)$('sVoice').textContent='Read aloud is not available in this browser'}
+function pitchLabel(){$('sPitchV').textContent=S.pitch<0.97?'Lower and softer':S.pitch>1.03?'Higher':'Natural'}
 function rateLabel(){$('sRateV').textContent=Math.round(S.rate*100)+'% speed'}
 $('gear').addEventListener('click',()=>{
   $('sRate').value=S.rate;$('sChoices').checked=S.choices;$('sMusic').checked=S.music;$('sVol').value=S.vol;$('sSleep').value=String(S.sleep);
-  rateLabel();showVoice();$('settings').hidden=false;
+  $('sSound').innerHTML=SOUNDS.filter(x=>x.k!=='off').map(x=>'<option value="'+x.k+'">'+esc(x.l)+'</option>').join('');$('sSound').value=S.sound;$('sSong').value=String(S.song);
+  $('sPitch').value=S.pitch;rateLabel();pitchLabel();fillVoices();showVoice();$('settings').hidden=false;
 });
 $('sRate').addEventListener('input',e=>{S.rate=+e.target.value;rateLabel();save()});
 $('sChoices').addEventListener('change',e=>{S.choices=e.target.checked;save()});
 $('sMusic').addEventListener('change',e=>{S.music=e.target.checked;save()});
 $('sVol').addEventListener('input',e=>{S.vol=+e.target.value;if(musicOn)ramp(level(),0.3);save()});
 $('sSleep').addEventListener('change',e=>{S.sleep=+e.target.value;save()});
-$('sTest').addEventListener('click',()=>{unlock();hush();voice=findVoice();showVoice();say('Once upon a time, there was a sleepy little story.')});
+$('sSound').addEventListener('change',e=>{S.sound=e.target.value;save();if(musicOn)musicSwitch()});
+$('sSong').addEventListener('change',e=>{S.song=e.target.value;save();if(musicOn&&!isNature(S.sound))musicSwitch()});
+$('sVoiceSel').addEventListener('change',e=>{S.voiceName=e.target.value;save();voice=findVoice();unlock();hush();say('Once upon a time, in a cozy little house, a sleepy story was waiting just for you.')});
+$('sPitch').addEventListener('input',e=>{S.pitch=+e.target.value;pitchLabel();save()});
+$('sTest').addEventListener('click',()=>{unlock();hush();voice=findVoice();say('Once upon a time, in a cozy little house, a sleepy story was waiting just for you.')});
 $('sDone').addEventListener('click',()=>{hush();$('settings').hidden=true});
 $('settings').addEventListener('click',e=>{if(e.target.id==='settings'){hush();$('settings').hidden=true}});
 
