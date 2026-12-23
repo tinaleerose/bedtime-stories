@@ -4,7 +4,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#141a3a">
-<title>Bedtime story builder</title>
+<title>Bedtime story builder (name and pet)</title>
+<meta name="claude:search" content="A tablet bedtime story app for children. The child types their own name and their pet's name, taps big picture choices for a hero, place, friend, magic item, goal and pet, then the app narrates a choose-your-own-adventure story where the child and their pet join in, with music-box lullabies, a calming wind-down and a sleep timer. Night-sky design with a moon and stars.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,15 +30,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 <style>
 #home{display:flex;flex-direction:column}
-.sky{position:relative;flex:1;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:24px}
+.sky{position:relative;flex:1;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:24px}
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
 .sky svg.moon{inset:auto;top:9%;right:12%;width:clamp(120px,22vw,200px);height:auto}
 .sky h1{position:relative;font-size:clamp(40px,7vw,64px)}
 .sky p{position:relative;color:var(--soft);font-size:20px;margin:10px 0 0;max-width:30em}
 .tw{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
-.homebar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding-top:10px}
-.homebar label{display:block;font-weight:700;margin-bottom:6px;color:var(--soft)}
-.homebar input{background:var(--bg2);border:2px solid var(--bg3);border-radius:18px;padding:12px 16px;font-size:22px;width:min(280px,100%);min-height:60px;-webkit-user-select:text;user-select:text}
+.names{display:flex;flex-wrap:wrap;gap:14px;padding-top:10px}
+.homebar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding-top:16px}
+.names label{display:block;font-weight:700;margin-bottom:6px;color:var(--soft)}
+.names input{background:var(--bg2);border:2px solid var(--bg3);border-radius:18px;padding:12px 16px;font-size:22px;width:min(240px,100%);min-height:60px;-webkit-user-select:text;user-select:text}
+.names input::placeholder{color:#6f6aa3}
 #gear{position:absolute;top:max(16px,env(safe-area-inset-top));right:20px;z-index:2}
 </style>
 <section id="home" class="screen">
@@ -50,12 +53,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
     <h1>Bedtime story builder</h1>
     <p>Pick your story, press start, and snuggle in.</p>
   </div>
+  <div class="names">
+    <div><label for="kid">Your name</label><input id="kid" maxlength="20" autocomplete="off" spellcheck="false" placeholder="You join the story!"></div>
+    <div><label for="petnm">Your pet's name</label><input id="petnm" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Optional"></div>
+    <div><label for="nm">Story hero's name</label><input id="nm" maxlength="20" autocomplete="off" spellcheck="false"></div>
+  </div>
   <div class="homebar">
-    <div><label for="nm">Hero's name</label><input id="nm" maxlength="20" autocomplete="off" spellcheck="false"></div>
     <button class="btn big" id="make" type="button">Make a story</button>
     <button class="btn" id="surprise" type="button">Surprise me</button>
   </div>
 </section>
+
 <style>
 #pick h2,#ready h2{font-size:clamp(30px,5vw,44px);margin:6px 0 22px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,46%),1fr));gap:14px}
@@ -153,6 +161,7 @@ body.dark{background:#070918}
     <div class="row" style="margin-top:18px"><button class="btn big" id="sDone" type="button">Done</button></div>
   </div>
 </div>
+
 <script>
 /* =========================================================
    1. KEYWORDS  (t = words used in the story, k = short name, e = picture)
@@ -181,16 +190,25 @@ const K={
   goal:{q:'What do they need to do tonight?',opts:[
     {t:'find their way home',e:'\u{1F3E0}'},{t:'return a lost lullaby',e:'\u{1F3B5}'},
     {t:'find the moon\'s missing smile',e:'\u{1F31B}'},{t:'find the perfect place to sleep',e:'\u{1F4A4}'},
-    {t:'bring a wish to the wishing well',e:'\u{1F320}'},{t:'help a sad cloud feel better',e:'\u{2601}\u{FE0F}'}]}
+    {t:'bring a wish to the wishing well',e:'\u{1F320}'},{t:'help a sad cloud feel better',e:'\u{2601}\u{FE0F}'}]},
+  /* NEW: the child's own pet. k:'' means no pet. */
+  pet:{q:'Is your pet coming on the adventure?',opts:[
+    {t:'no pet tonight',k:'',e:'\u{1F319}'},{t:'a puppy',k:'puppy',e:'\u{1F436}'},
+    {t:'a kitty',k:'kitty',e:'\u{1F431}'},{t:'a bunny',k:'bunny',e:'\u{1F430}'},
+    {t:'a hamster',k:'hamster',e:'\u{1F439}'},{t:'a goldfish',k:'goldfish',e:'\u{1F420}'},
+    {t:'a little bird',k:'bird',e:'\u{1F426}'},{t:'a turtle',k:'turtle',e:'\u{1F422}'}]}
 };
-const ORDER=['hero','place','friend','item','goal'];
+const ORDER=['hero','place','friend','item','goal','pet'];
 const NAMES=['Pip','Luna','Milo','Ruby','Theo','Willow','Finn','Hazel','Ollie','Mabel'];
+const PETNAMES=['Biscuit','Peanut','Noodle','Button','Pickles','Pepper','Sprinkles','Bean'];
 const OBSTACLES=['a grumpy troll','a rumbly storm cloud','a big locked gate','a very bossy goose','a tangle of thorny vines'];
 
 /* =========================================================
    2. STORY TEMPLATES
    {name} {hero} {kind} {place} {placeThe} {friend} {friendThe} {fkind}
    {item} {itemThe} {goal} {obstacle} {obstacleThe} {helpedThe} {helpedName}
+   NEW: {kid} = the child's name, {petName} = pet's name, {pkind} = puppy, kitty...
+        {petBye} and {kidBye} = extra goodnight lines (empty when not used)
    Capital first letter ({Name}) = capital at start of a sentence.
    Inside the text use 'single quotes' for speech, never double quotes.
    ========================================================= */
@@ -201,13 +219,27 @@ const T={
     "The sun was going down over {placeThe}, painting the sky pink and gold. {Name}, {hero}, yawned a big yawn. But before bed there was one important job: to {goal}. {FriendThe} hopped up close and whispered, 'Bring {itemThe}. We will need it.'",
     "Long ago, when the night was soft and quiet, {hero} called {name} found {item} hidden under a pillow. It glowed, it hummed, and then it spoke. '{Name}, you must {goal} before morning.' {Name}'s best friend, {friend}, said, 'I am coming too!'"
   ],
+  /* NEW: the child (and pet) join the adventure, right after the opening */
+  join:{
+    both:[
+      "Just then, there was a soft knock, knock, knock. It was {kid}, in cozy pajamas, with {petName} the {pkind} right there too. '{PetName} heard you were going on an adventure,' said {kid}, 'and we want to help!' {Name} smiled the biggest smile. 'The more friends, the braver we are.'",
+      "But wait! Somebody else was awake. It was {kid}, peeking out from under a blanket, and {petName} the {pkind} was peeking out too. 'Can we come?' whispered {kid}. 'Of course,' said {name}. 'Every adventure needs a friend like you, and a pet like {petName}.'"
+    ],
+    kid:[
+      "Just then, a sleepy voice called out, 'Wait for me!' It was {kid}, hurrying up in fuzzy slippers. {Name} smiled. 'We were hoping you would come, {kid}. We cannot do this without you.'",
+      "But wait! Somebody else was awake. It was {kid}, peeking out from under a blanket. 'Can I come?' whispered {kid}. 'Of course,' said {name}. 'Every adventure needs a friend like you.'"
+    ],
+    pet:[
+      "And close behind them came {petName} the {pkind}, who never, ever wanted to miss an adventure."
+    ]
+  },
   bridge1:[
     "The night air was cool and smelled sweet and sleepy. {Name} walked and walked, with {friendThe} chattering the whole way, until the stars came out one by one like a trail of breadcrumbs across the sky. Soon they reached the edge of {placeThe}, where the path did something surprising.",
     "First they tiptoed past windows with their lights turned low. Then they crossed a field where the grass whispered goodnight. {FriendThe} kept peeking at {itemThe} to make sure it was still safe. 'Not far now,' said {name}, though neither of them really knew. Then they came to a place where the path went two different ways.",
     "{Name} had never been out this late before. Everything looked different at night. The shadows were softer, the sounds were quieter, and the moon followed them like a friendly lamp. 'Which way do we go?' asked {friendThe}. {Name} held up {itemThe}, and it gave a little flicker, as if it was thinking."
   ],
   ask1:["The path splits in two. Which way should {name} go?","Two ways lie ahead. Which way should {name} and {friendThe} go?"],
-    paths:[
+  paths:[
     {l:"Cross the whispering bridge",e:'\u{1F309}',t:[
       "The bridge was made of old wood and silver rope. With every step, it whispered little secrets. 'Left foot, right foot, slow and steady.' {Name} and {friendThe} giggled and tiptoed all the way across, and on the other side the air smelled like warm cookies.",
       "Halfway across the whispering bridge, {name} heard a tiny voice. 'Hello down there!' It was a family of moths, fluttering around {itemThe}. They danced in a circle and pointed the way forward with their soft, dusty wings."]},
@@ -223,6 +255,11 @@ const T={
     {l:"Take the secret tunnel",e:'\u{1F573}\u{FE0F}',t:[
       "The tunnel was hidden behind a curtain of ivy. Inside, the walls glowed soft blue, and the ground was covered in moss as soft as a pillow. {Name} held {itemThe} up high, and the tunnel hummed a gentle tune.",
       "Down, down, down went the secret tunnel, round and round like a snail's shell. Little mushrooms lit the way like nightlights. 'I think we are close,' whispered {friendThe}."]}
+  ],
+  /* NEW: the pet does something helpful (only when there is a pet) */
+  petmoment:[
+    "Then {petName} the {pkind} spotted something shiny on the path. Everyone stopped to look. It was a tiny star that had fallen down to rest! They tucked it safely into a pocket. 'Good job, {petName},' said {name}.",
+    "{PetName} the {pkind} gave a happy wiggle, as if to say, 'This way, everybody!' And {petName} was right. {PetName} always knew when friends were close by."
   ],
   bridge2:[
     "On the other side, {name} and {friendThe} stopped to rest. {Name} shared a few berries, and {friendThe} told a silly joke that made them both giggle. 'Come on,' said {name}, standing up. 'We are getting closer, I can feel it.' They walked on, and the path grew narrow and twisty, until they heard a strange sound up ahead.",
@@ -248,7 +285,7 @@ const T={
       "'Let's count stars together,' said {name}. {ObstacleThe} had never counted stars before. It was so busy pointing at twinkles that it forgot all about blocking the path."]}
   ],
   ask3:["Just then, {name} heard two tiny, sniffly sounds. Somebody needed help! Who should {name} help?","Up ahead, two little friends were lost in the dark. Who should {name} help?"],
-    helps:[
+  helps:[
     {l:"The lost baby bird",w:"the baby bird",e:'\u{1F426}',t:[
       "High in a tree, a baby bird was peeping. 'I can't find my nest!' {Name} held up {itemThe}, and its light showed a cozy nest on the very next branch. The baby bird hopped home, then fluttered back down. 'Thank you! Can I come with you?' it asked. And so it did, riding on {friendThe}'s back.",
       "A baby bird sat all alone on a rock, shivering. {Name} wrapped it up gently and carried it to a warm, mossy nest. 'You are so kind,' chirped the baby bird, and it decided to fly along beside them for the rest of the way."]},
@@ -277,10 +314,14 @@ const T={
     "The stars twinkled 'well done' as everyone made their way home. They had been brave, and kind, and clever, and now it was time to rest. {Name} curled up warm and cozy, {itemThe} tucked close, and the night whispered, sleep tight, little {kind}."
   ],
   goodnight:[
-    "Goodnight, little {fkind}. Goodnight, {helpedName}. Goodnight to {placeThe}. Goodnight, stars, and goodnight, moon. And goodnight, {name}. The End."
+    "Goodnight, little {fkind}. Goodnight, {helpedName}. {petBye}Goodnight to {placeThe}. Goodnight, stars, and goodnight, moon. And goodnight, {name}.{kidBye} The End."
   ],
   winddown:[
     "Now it is your turn to rest. Snuggle down under your blanket. Take a slow, deep breath in. And let it out. Another slow breath in. And out. Your arms are heavy and warm. Your legs are heavy and warm. Your eyes are getting sleepy. Just like {name}, you were brave and kind today. Goodnight. Sleep tight."
+  ],
+  /* NEW: used instead of winddown when the child typed their name */
+  winddownKid:[
+    "Now it is your turn to rest, {kid}. Snuggle down under your blanket. Take a slow, deep breath in. And let it out. Another slow breath in. And out. Your arms are heavy and warm. Your legs are heavy and warm. Your eyes are getting sleepy. You helped {name} tonight, and you were so brave and so kind. Goodnight, {kid}. Sleep tight."
   ]
 };
 </script>
@@ -299,8 +340,8 @@ function fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>{const s=v[k[0].toLowerC
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- saved settings ---------- */
-const S={name:pick(NAMES),rate:1.0,pitch:1.08,choices:true,music:true,vol:0.5,sleep:10};
-let sel={hero:0,place:0,friend:0,item:0,goal:0};
+const S={name:pick(NAMES),kid:'',petName:'',rate:1.0,pitch:1.08,choices:true,music:true,vol:0.5,sleep:10};
+let sel={hero:0,place:0,friend:0,item:0,goal:0,pet:0};
 try{const d=JSON.parse(localStorage.getItem('bedtime2')||'null');if(d){Object.assign(S,d.S||{});Object.assign(sel,d.sel||{})}}catch(e){}
 for(const k of ORDER)if(!(sel[k]<K[k].opts.length))sel[k]=0;
 const save=()=>{try{localStorage.setItem('bedtime2',JSON.stringify({S,sel}))}catch(e){}};
@@ -408,12 +449,16 @@ function markMusic(){$('mus').classList.toggle('off',!musicOn)}
 let wl=null,awake=false;
 async function wake(on){awake=on;try{if(on&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&awake)wake(true)});
-  /* ---------- home ---------- */
-$('nm').value=S.name;
+
+/* ---------- home ---------- */
+$('nm').value=S.name;$('kid').value=S.kid;$('petnm').value=S.petName;
 $('nm').addEventListener('input',e=>{S.name=e.target.value;save()});
+$('kid').addEventListener('input',e=>{S.kid=e.target.value;save()});
+$('petnm').addEventListener('input',e=>{S.petName=e.target.value;save()});
 function unlock(){audio();if(hasTTS){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
 $('make').addEventListener('click',()=>{unlock();stepI=0;showStep()});
-$('surprise').addEventListener('click',()=>{unlock();for(const k of ORDER)sel[k]=Math.floor(Math.random()*K[k].opts.length);save();showReady()});
+// Surprise me mixes up the story picks but keeps your own pet
+$('surprise').addEventListener('click',()=>{unlock();for(const k of ORDER)if(k!=='pet')sel[k]=Math.floor(Math.random()*K[k].opts.length);save();showReady()});
 
 /* ---------- picking keywords ---------- */
 let stepI=0;
@@ -440,9 +485,17 @@ $('hear').addEventListener('click',()=>{hush();say(K[ORDER[stepI]].q)});
 
 /* ---------- ready ---------- */
 const heroName=()=>(S.name||'').trim()||NAMES[0];
+const kidName=()=>(S.kid||'').trim();
+let petPick=pick(PETNAMES);
+const petKind=()=>K.pet.opts[sel.pet].k;
+const petName=()=>(S.petName||'').trim()||petPick;
 function summary(){
-  const o=k=>K[k].opts[sel[k]].t;
-  return 'Tonight, <b>'+esc(heroName())+'</b>, '+esc(o('hero'))+' from '+esc(o('place'))+', goes on an adventure with '+esc(o('friend'))+', carrying '+esc(o('item'))+', to '+esc(o('goal'))+'.';
+  const o=k=>K[k].opts[sel[k]].t,kid=kidName(),pk=petKind();
+  let s='Tonight, <b>'+esc(heroName())+'</b>, '+esc(o('hero'))+' from '+esc(o('place'))+', goes on an adventure with '+esc(o('friend'))+', carrying '+esc(o('item'))+', to '+esc(o('goal'))+'.';
+  if(kid&&pk)s+=' And <b>'+esc(kid)+'</b> is coming too, with <b>'+esc(petName())+'</b> the '+esc(pk)+'!';
+  else if(kid)s+=' And <b>'+esc(kid)+'</b> is coming too!';
+  else if(pk)s+=' And <b>'+esc(petName())+'</b> the '+esc(pk)+' is coming too!';
+  return s;
 }
 function showReady(){
   show('ready');$('sum').innerHTML=summary();
@@ -454,10 +507,13 @@ $('again1').addEventListener('click',()=>{hush();stepI=0;showStep()});
 /* ---------- the story ---------- */
 let run=0,v=null;
 function words(){
-  const o=k=>K[k].opts[sel[k]],ob=pick(OBSTACLES);
+  const o=k=>K[k].opts[sel[k]],ob=pick(OBSTACLES),kid=kidName(),pk=petKind(),pn=pk?petName():'';
   return{name:heroName(),hero:o('hero').t,kind:o('hero').k,place:o('place').t,placeThe:the(o('place').t),
     friend:o('friend').t,friendThe:the(o('friend').t),fkind:o('friend').k,item:o('item').t,itemThe:the(o('item').t),
-    goal:o('goal').t,obstacle:ob,obstacleThe:the(ob),helpedThe:'their new friend'};
+    goal:o('goal').t,obstacle:ob,obstacleThe:the(ob),helpedThe:'their new friend',
+    kid:kid,petName:pn,pkind:pk,
+    petBye:pk?'Goodnight, '+pn+'. ':'',
+    kidBye:kid?' And goodnight, sweet '+kid+'.':''};
 }
 function dots(n){$('sdots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')}
 async function readPage(paras,my,opts={}){
@@ -491,19 +547,20 @@ function choose(q,opts,my){
 async function story(){
   const my=++run;
   v=words();
-  const plan={open:pick(T.open),b1:pick(T.bridge1),a1:pick(T.ask1),paths:two(T.paths),b2:pick(T.bridge2),a2:pick(T.ask2),tries:two(T.tries),a3:pick(T.ask3),helps:two(T.helps),b3:pick(T.bridge3),end:pick(T.end)};
+  const join=v.kid&&v.pkind?pick(T.join.both):v.kid?pick(T.join.kid):v.pkind?pick(T.join.pet):null;
+  const plan={open:pick(T.open),join,b1:pick(T.bridge1),a1:pick(T.ask1),paths:two(T.paths),b2:pick(T.bridge2),a2:pick(T.ask2),tries:two(T.tries),a3:pick(T.ask3),helps:two(T.helps),b3:pick(T.bridge3),end:pick(T.end)};
   show('story');wake(true);
   if(S.music)musicStart();else markMusic();
-  dots(0);await readPage([plan.open,plan.b1],my);if(my!==run)return;
+  dots(0);await readPage([plan.open,...(join?[join]:[]),plan.b1],my);if(my!==run)return;
   let c=await choose(plan.a1,plan.paths,my);if(my!==run)return;
-  dots(1);await readPage([pick(c.t),plan.b2],my);if(my!==run)return;
+  dots(1);await readPage([pick(c.t),...(v.pkind?[pick(T.petmoment)]:[]),plan.b2],my);if(my!==run)return;
   c=await choose(plan.a2,plan.tries,my);if(my!==run)return;
   dots(2);await readPage([pick(c.t)],my);if(my!==run)return;
   c=await choose(plan.a3,plan.helps,my);if(my!==run)return;
   v.helpedThe=c.w;v.helpedName=c.w.replace(/^the /,'');
   dots(3);await readPage([pick(c.t),plan.b3,plan.end,pick(T.goodnight)],my);if(my!==run)return;
   await sleep(1500);if(my!==run)return;
-  await readPage([pick(T.winddown)],my,{rate:Math.max(0.6,S.rate*0.85)});if(my!==run)return;
+  await readPage([pick(v.kid?T.winddownKid:T.winddown)],my,{rate:Math.max(0.6,S.rate*0.85)});if(my!==run)return;
   goodnight();
 }
 $('start').addEventListener('click',()=>{hush();story()});
@@ -513,14 +570,14 @@ $('mus').addEventListener('click',()=>{if(musicOn){musicStop();S.music=false}els
 /* ---------- goodnight + sleep timer ---------- */
 let sleepT=null;
 function goodnight(){
-  show('night');$('gn').textContent='Goodnight, '+heroName();
+  show('night');$('gn').textContent='Goodnight, '+(kidName()||heroName());
   clearTimeout(sleepT);
   if(musicOn){
     $('nightnote').textContent='The music will fade away in '+S.sleep+' minutes.';
     sleepT=setTimeout(()=>{musicStop(60);$('nightnote').textContent='';setTimeout(()=>wake(false),61000)},S.sleep*60000);
   }else{$('nightnote').textContent='';setTimeout(()=>wake(false),60000)}
 }
-$('another').addEventListener('click',()=>{clearTimeout(sleepT);show('home')});
+$('another').addEventListener('click',()=>{clearTimeout(sleepT);petPick=pick(PETNAMES);show('home')});
 $('hush').addEventListener('click',()=>{clearTimeout(sleepT);musicStop(3);$('nightnote').textContent='';wake(false)});
 
 /* ---------- grown-up settings ---------- */
